@@ -84,10 +84,10 @@ the full analysis, including one that looks simple. The report is short and at d
 1200 words: the recommendation, 2–3 options, what is easy to miss, how it works); the full design stays
 in the final proposal among the working files. Roles, each a subagent in `agents/`: researcher
 (one per lens), architect (`SKETCH` and `LEAD` modes: proposal, detail, rebuttal), critic (`REVIEW`,
-`LATER-ROUND`, `DEVILS-ADVOCATE`), verifier (one per round, or one per finding in `deep`).
+`LATER-ROUND`, `DEVILS-ADVOCATE`), verifier (one per round).
 
-- `--profile lite|standard|deep` sets the cost: researcher budgets, option sketches, rounds, verification
-  and the devil's-advocate pass. It does not limit the lenses: the skill chooses them from the task in
+- `--profile lite|standard|deep` sets the cost: researcher budgets, option sketches, rounds and the
+  devil's-advocate pass. It does not limit the lenses: the skill chooses them from the task in
   the brief, and the user edits them there. The profile table in `SKILL.md` and the one in `README.md`
   must agree on the agent runs besides researchers: a test compares them.
 

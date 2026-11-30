@@ -60,10 +60,10 @@ about the brief, and the report ends with the questions that pick the option ins
 | Searches per researcher | ≤6 | ≤10 | ≤20 |
 | Options | lead architect only | lead architect only | 2–3 parallel sketches, then lead |
 | Rounds | 1 | up to 2 | up to 3 |
-| Verification | one verifier for all serious findings | one verifier per round | one verifier per finding |
-| Agent runs besides researchers | about 2–4 | about 3–9 | about 10–19 |
+| Verification | one verifier for all serious findings | one verifier per round | one verifier per round |
+| Agent runs besides researchers | about 2–4 | about 3–9 | about 5–14 |
 
-The profile sets depth: how much each researcher may search, how many rounds, how much is verified. It
+The profile sets depth: how much each researcher may search and how many rounds run. It
 does not limit the lenses (the angles, one researcher each). The skill picks them from your task and
 lists each in the brief with the reason; you add or drop any there, or pass `--lenses`. The total is one
 researcher per lens plus this row: four lenses on `standard` come to about 7–13 runs. The brief gives

@@ -73,9 +73,9 @@ The profile sets how deep the work goes, not which lenses run:
 | Researcher budget | ≤6 web searches, ≤4 page fetches, dossier ≤600 words | ≤10 searches, ≤6 fetches, ≤900 words | ≤20 searches, ≤12 fetches, stop earlier at saturation, ≤1500 words |
 | Option sketches | none: the lead architect builds the option set itself | none | 2–3 in parallel |
 | Rounds | 1 | up to 2 | up to 3 |
-| Verification | one verifier checks all Critical and Major findings | one verifier per round for all serious findings | one verifier per finding |
+| Verification | one verifier checks all Critical and Major findings | one verifier per round for all serious findings | same as standard |
 | Devil's-advocate pass | no | if round 1 finds nothing serious and the blast radius is high | same as standard |
-| Agent runs besides researchers | about 2–4 | about 3–9 | about 10–19 |
+| Agent runs besides researchers | about 2–4 | about 3–9 | about 5–14 |
 
 Put the researcher budget into every researcher's Task block.
 
@@ -105,7 +105,7 @@ prompt, with the agent's model and tools in the frontmatter.
 | Researcher (one per lens) | `decision-debate:decision-researcher` | brief, lens | evidence dossier |
 | Architect (sketch and lead modes) | `decision-debate:decision-architect` | brief, research, settled items | option sketch, detailed proposal, rebuttals |
 | Critic | `decision-debate:decision-critic` | brief, research, frozen proposal, settled items | findings, verdict |
-| Verifier (one per round, or per finding in `deep`) | `decision-debate:decision-verifier` | findings to check, proposal, brief | confirmed / refuted / unverifiable, per finding |
+| Verifier (one per round) | `decision-debate:decision-verifier` | findings to check, proposal, brief | confirmed / refuted / unverifiable, per finding |
 
 Every agent is read-only and returns text. **You are the only one who writes files**, and only inside the
 workspace and the report.
@@ -119,7 +119,7 @@ role's output format. It also tells the agent not to read or search the workspac
 (`docs/solutions/NNNN-<slug>/`) beyond the files it lists: the workspace holds the other roles' work.
 Pass paths, not pasted content.
 
-Run independent dispatches in parallel: the researchers of one wave, option sketches, verifiers.
+Run independent dispatches in parallel: the researchers of one wave, option sketches.
 
 ## Workspace
 
@@ -297,11 +297,9 @@ If no critic returned a Critical or Major finding, skip Steps 5 and 6 and go to 
 Give every finding a unique ID first: keep the critic's `F-<N>-<k>` and continue its numbering for the
 devil's-advocate finding, so that an ID never shows where a finding came from.
 Merge and de-duplicate the Critical and Major findings into `findings-rN.md`, without the critic each
-came from, and give verifiers findings from that file, never the `critique-*` files. In `lite` and
-`standard`, spawn **one** verifier with all of them, the proposal and the brief; it checks each finding
-separately. In `deep`, spawn one verifier per finding (up to about 8 in parallel; group the rest), and
-paste into its Task block only the findings it checks instead of the path to `findings-rN.md`: the one
-exception to passing paths. Record verdicts in the progress file:
+came from, and give the verifier findings from that file, never the `critique-*` files. In every
+profile, spawn **one** verifier per round with all of them, the proposal and the brief; it checks each
+finding separately. Record verdicts in the progress file:
 
 - **Refuted** → closed as refuted, with the verifier's evidence.
 - **Unverifiable** → open question; it does not block. A Critical one with plausible impact goes to the
@@ -392,7 +390,7 @@ The reader is a person who reads the report once, in a few minutes, and then cho
 - **Neutrality.** Do not add arguments of your own, and do not soften or sharpen anyone's findings.
   Route, record and check rules.
 - **Independence.** Critics see only frozen proposals and, in later rounds, the responses to open
-  findings. Verifiers see only the findings they check. No agent learns who wrote what; refer to "the
+  findings. The verifier sees only the findings it checks. No agent learns who wrote what; refer to "the
   proposal", "the responses" and "a review".
 - **Evidence.** Critical and Major findings need evidence; anything else becomes an open question. The
   same applies to the architect's key claims.

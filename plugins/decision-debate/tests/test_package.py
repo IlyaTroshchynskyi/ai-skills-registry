@@ -231,7 +231,7 @@ def test_a_changed_recommendation_gets_a_full_review() -> None:
 def test_agents_never_see_who_wrote_what() -> None:
     skill = flat(SKILL_DIR / "SKILL.md")
     assert "Agents get `settled.md` instead" in skill
-    assert "paste into its Task block only the findings it checks" in skill
+    assert "The verifier sees only the findings it checks." in skill
     assert "| brief, research, settled items |" in skill
     assert "and the progress file" not in section(SKILL_DIR / "SKILL.md", "### Step 4.", "## Writing the report")
     for role in ("architect", "critic"):
@@ -445,7 +445,7 @@ def test_profiles_set_the_cost() -> None:
     assert "## Profiles\n" in skill and "| | `lite` | `standard` | `deep` |" in skill
     assert "Put the researcher budget into every researcher's Task block." in skill
     assert runs_besides_researchers(SKILL_DIR / "SKILL.md") == runs_besides_researchers(ROOT / "README.md") == [
-        "about 2–4", "about 3–9", "about 10–19"]
+        "about 2–4", "about 3–9", "about 5–14"]
 
 
 def test_lenses_follow_the_task_and_the_profile_only_sets_depth() -> None:
@@ -479,13 +479,22 @@ def test_progress_file_starts_with_the_brief_and_follows_every_step() -> None:
     assert not [path.name for path in shipped_files() if "ledger" in read(path).lower()]
 
 
-def test_cheaper_profiles_skip_sketches_devils_advocate_and_batch_verification() -> None:
+def test_cheaper_profiles_skip_sketches_and_devils_advocate() -> None:
     skill = flat(SKILL_DIR / "SKILL.md")
     assert "**Option sketches (`deep` only).**" in skill
     assert "Except in `lite`: if round 1 returns zero Critical or Major findings" in skill
-    assert "In `lite` and `standard`, spawn **one** verifier with all of them" in skill
-    assert "In `deep`, spawn one verifier per finding" in skill
     assert "- **Budget.** Respect the profile, the researcher budgets and the round cap" in skill
+
+
+def test_every_profile_runs_one_verifier_per_round() -> None:
+    skill = flat(SKILL_DIR / "SKILL.md")
+    assert "In every profile, spawn **one** verifier per round with all of them" in skill
+    assert "| Verifier (one per round) |" in skill
+    for path in (SKILL_DIR / "SKILL.md", ROOT / "README.md"):
+        assert "one verifier per finding" not in flat(path), path.name
+        assert "per finding in `deep`" not in flat(path), path.name
+    assert "paste into its Task block" not in skill
+    assert "the one exception to passing paths" not in skill
 
 
 def test_roles_carry_their_budgets() -> None:

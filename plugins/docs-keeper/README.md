@@ -112,6 +112,9 @@ python3 -B -m pytest tests -p no:cacheprovider
 claude plugin validate . --strict
 ```
 
+After a change to the skill, run the eval suite: [evals/README.md](evals/README.md) says how and what
+each case checks.
+
 Bump `version` in `.claude-plugin/plugin.json` for each release: installed copies update only when it
 changes.
 

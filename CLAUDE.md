@@ -112,6 +112,8 @@ skills, Claude may start it without the user, so its `description` carries the t
   the plugin shares it: `SKILL.md` reaches it through `${CLAUDE_PLUGIN_ROOT}`. It is the one layout
   for any repository, with `CLAUDE.md` as the agent's entry file.
 - `README.md` keeps the sources behind the design ("Why it works this way").
+- `evals/` is a `claude plugin eval` suite for the skill; `evals/README.md` says how to run it and
+  what each case checks.
 
 ## Tests are a contract on the prose
 

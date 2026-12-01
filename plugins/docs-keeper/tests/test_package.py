@@ -46,9 +46,12 @@ def split_frontmatter(path: Path) -> tuple[str, str]:
 
 def shipped_files() -> list[Path]:
     skipped = {"tests", ".git", "__pycache__", ".pytest_cache"}
+    # Output of `claude plugin eval` runs: ignored by git, so never published.
+    eval_results = ("evals", "results")
     return [path for path in ROOT.rglob("*")
             if path.is_file() and path.suffix in SHIPPED_SUFFIXES
-            and not skipped & set(path.relative_to(ROOT).parts[:1])]
+            and not skipped & set(path.relative_to(ROOT).parts[:1])
+            and path.relative_to(ROOT).parts[:2] != eval_results]
 
 
 def layout_rows() -> list[str]:

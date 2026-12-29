@@ -14,7 +14,7 @@ REPOSITORY_ADDRESS = "IlyaTroshchynskyi/ai-skills-registry"
 SKILL_DIR = ROOT / "skills" / "update"
 TEMPLATE = ROOT / "references" / "docs-template.md"
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
-# A copy of the regex in plugins/harness-audit/tests/test_package.py: change every copy together.
+# A copy of the regex in plugins/audit/tests/test_package.py: change every copy together.
 PRIVATE = re.compile(r"nix-sdlc|harness_development|troshchynskyi|PycharmProjects|IntervAI|crewai-university"
                      r"|docs/superpowers/plans|calibration\.md|gmail\.com"
                      r"|ai_assistant_langchain|langchain-assistant|aiobotocore|table-split|relational-schema"

@@ -8,9 +8,10 @@ A Claude Code plugin marketplace (`troshchynskyi-plugins`, defined in `.claude-p
 plus `rules/`, rule files that people copy into their own projects' `.claude/rules/`. This repository
 does not load `rules/` itself (it has no `.claude/`): they are a deliverable, like the plugins.
 
-There are three plugins, each with one skill:
+There are three plugins:
 
-- `plugins/harness-audit/`: skill `audit`, run as `/harness-audit:audit [areas]`.
+- `plugins/audit/`: skill `harness-audit`, run as `/audit:harness-audit [areas]`, and skill
+  `assess-repo`, run as `/audit:assess-repo <path>`.
 - `plugins/decision-debate/`: skill `decision-debate`, run as `/decision-debate:decision-debate
   <question>`.
 - `plugins/docs-keeper/`: skill `update`, run as `/docs-keeper:update [base ref]`, and started by
@@ -20,7 +21,7 @@ Installing a plugin copies only its folder, so a plugin must be self-contained, 
 
 ## Commands
 
-From `plugins/harness-audit/`:
+From `plugins/audit/`:
 
 ```bash
 python3 -B -m pytest tests -p no:cacheprovider
@@ -50,9 +51,9 @@ folders, which ship as is.
 Release: bump `version` in the plugin's `.claude-plugin/plugin.json`; installed copies update only when
 it changes.
 
-## How the audit skill is built
+## How the harness-audit skill is built
 
-`plugins/harness-audit/skills/audit/` is prompt text the model follows at run time, plus helper
+`plugins/audit/skills/harness-audit/` is prompt text the model follows at run time, plus helper
 scripts.
 
 - `SKILL.md` is the orchestrator: global rules (read-only, consent, evidence, the "Never recommend"
@@ -74,6 +75,53 @@ scripts.
 
 The skill is written in English and tells the model to speak and write the report in the language of
 the conversation.
+
+## How the assess-repo skill is built
+
+`plugins/audit/skills/assess-repo/` assesses somebody else's system before a takeover: can a new
+team maintain it, and how much has to be redone first. Scripts count and check, agents read and judge,
+and levels, sizes and verdicts follow from rules.
+
+- `SKILL.md` is the orchestrator: 10 numbered steps from the inventory to the report. The agents are
+  `code-assessor` (at most three, each a business function through all layers), `infra-assessor` with
+  `--infra` (it also takes the build, Docker, dependencies, documents, CI/CD and secrets, which otherwise
+  go to the first code assessor), one `independent-reviewer` for the claims that decide a verdict, and
+  `bug-finder` with `--bugs`. A prompt holds only the path of a task file. Rubrics are never copied into
+  prompts: agents read the copies that `scan_repo.py inventory` puts into the results folder, because
+  files of a plugin need a permission of their own. `scan_repo.py verify` removes the copies.
+- `references/rubric-code.md`, `rubric-infra.md` and `rubric-llm.md` hold the criteria. Each row
+  `` | `ABC-N1` | … | `` is a sign: `scripts/assess/parts.py` reads the sign IDs from these tables, so a
+  new row is enough to add one. `rubric-llm.md` goes only to parts with `"language_model": true` in the
+  plan. `LANGUAGE_MODEL` in `scan/patterns.py` finds the files that raise the question.
+- `references/verdict-rules.md` states the rules that the scripts carry out: levels and verdicts in
+  `scripts/assess/verdicts.py`, sizes and the scope of work in `rework.py`, the lines of code to change
+  in `diagram.py`, the charts and the colours of the grades in `charts.py`, who reviews what in
+  `review.py`, which findings may be merged in `merging.py`, causes R1–R5 and blockers B1–B7 in
+  `constants.py`. Change both together. The topics under "What is already done well" are the exception:
+  `strengths.py` reads them from the table there. `assessor-guide.md` and `bug-guide.md` hold the result
+  formats that the script checks. Agents make mistakes in types: read their files only through
+  `scripts/assess/answers.py`.
+- `README.md` of the skill says what each file does and where each criterion comes from. A change that
+  contradicts a source needs a new one there.
+- `scripts/` holds three commands, `scan_repo.py`, `assessment.py` and `run_tests.py`, which `SKILL.md`
+  and `allowed-tools` name: keep these names. Each is a short command line over a package: `scan/`
+  (inventory, git, coverage, analyzers), `assess/` (tasks, checks, review, levels, verdicts, report) and
+  `common/` (what all three share). `python3 -I` leaves the script's folder out of `sys.path`, so each
+  command puts that one folder back and turns off bytecode; nothing from the working folder or the
+  assessed repository is imported. Keep each file under about 400 lines, and the imports between modules
+  free of cycles.
+- `scripts/scan/` runs analyzers with their own configuration and never installs any. Git is asked only
+  through `ask_git` in `scan/git.py`, which hides the settings of the assessed repository, because they
+  can start programs. A new tool is a row in `scan/tools.py`, a parser in `scan/parsers.py`, a row in
+  `references/tools.md` and a run on the test repository. File names carry the name of the repository
+  only when there are several.
+- `scripts/run_tests.py` is the only script that runs code of the assessed project: its build, its
+  tests, and the check of dependencies by a package manager. It stays out of `allowed-tools`, so that
+  Claude Code asks each time. The containers it starts are in `common/services.py`. A new command for a
+  language is a row under "Known vulnerabilities" in `references/tools.md`, with what it sends according
+  to its documentation.
+- `evals/assess-repo/` has a test repository with known defects and `score.py`. Its answer key must not
+  reach the agents: run the skill from a copy of the plugin without `evals/`.
 
 ## How the decision-debate skill is built
 
@@ -99,7 +147,7 @@ in the final proposal among the working files. Roles, each a subagent in `agents
 ## How the docs-keeper skill is built
 
 `plugins/docs-keeper/skills/update/SKILL.md` takes a finished code change and brings the documents in
-line with it: 8 numbered steps from the scope of the diff to a short report. Unlike the other two
+line with it: 8 numbered steps from the scope of the diff to a short report. Unlike the other
 skills, Claude may start it without the user, so its `description` carries the trigger.
 
 - `scripts/scan_docs.py` is one stdlib-only file with two subcommands, run as
@@ -117,7 +165,7 @@ skills, Claude may start it without the user, so its `description` carries the t
 
 ## Tests are a contract on the prose
 
-`plugins/harness-audit/tests/test_skill_content.py` asserts that exact phrases appear inside specific
+`plugins/audit/tests/test_skill_content.py` asserts that exact phrases appear inside specific
 sections of the markdown, found by splitting on headings (`## Rules`, `## Steps`, `### Install`), step
 markers (`4. **`) and item markers (`**G5.`). Whitespace is collapsed first, so rewrapping is safe;
 rewording a phrase, renaming a heading or renumbering a step is not. Many tests also assert that removed
@@ -132,10 +180,10 @@ Cross-file contracts:
 - Every `modules/…`, `references/…` and `scripts/…` path in backticks in `SKILL.md` must exist.
 - The Layout table, the domain page format and the decision (ADR) format in
   `plugins/docs-keeper/references/docs-template.md` are copied into sections 2 and 4 of
-  `plugins/harness-audit/skills/audit/docs-guide.md`, so both plugins recommend one layout and one
-  ADR: change both together. A harness-audit test compares them.
+  `plugins/audit/skills/harness-audit/docs-guide.md`, so both plugins recommend one layout and one
+  ADR: change both together. A test of the audit plugin compares them.
 
-`plugins/harness-audit/tests/test_package.py` guards what gets published, for that plugin and the
+`plugins/audit/tests/test_package.py` guards what gets published, for that plugin and the
 repository root:
 
 - No Cyrillic in shipped text (plugin `.md`/`.py`/`.json`, `rules/*.md`, root `README.md`,
@@ -154,8 +202,9 @@ Markdown prose wraps at 105 columns; tables and frontmatter do not wrap.
 
 - Plugin: `plugins/<name>/` with its own `.claude-plugin/plugin.json` and license files, listed in
   `.claude-plugin/marketplace.json` and the root README, with no `marketplace.json` of its own. A test in
-  harness-audit fails when a folder in `plugins/` is missing from the marketplace. Give the plugin its
-  own `tests/test_package.py` for its manifests, language and privacy, as decision-debate and
-  docs-keeper do: the `PRIVATE` regex is copied in each, so change all copies together.
+  the audit plugin fails when a folder in `plugins/` is missing from the marketplace. Give the plugin its
+  own `tests/test_package.py` for its manifests, language and privacy, as decision-debate and docs-keeper
+  do: the `PRIVATE` regex is copied in each, so change all copies together. A new name for a plugin needs
+  an entry under `renames` in `marketplace.json`, which moves installed copies. Old entries stay there.
 - Rule: a file in `rules/` plus a row in the root README table. Language rules (`naming-python.md`,
   `naming-js.md`) use `paths:` frontmatter and extend `naming.md`.

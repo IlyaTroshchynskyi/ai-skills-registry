@@ -1,0 +1,10 @@
+{
+  "name": "audit",
+  "description": "Audits a repository and a developer's Claude Code setup and delivers evidence-backed recommendations: instructions, verification commands, documentation, skills, rules, hooks, subagents and MCP. Also assesses somebody else's repository before a takeover: what to keep, rework or rewrite.",
+  "version": "0.4.0",
+  "author": {
+    "name": "Illia Troshchynskyi"
+  },
+  "license": "MIT",
+  "keywords": ["audit", "harness", "claude-md", "skills", "hooks", "mcp", "agents", "due-diligence", "legacy"]
+}

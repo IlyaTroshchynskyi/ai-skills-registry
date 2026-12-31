@@ -222,6 +222,9 @@ __marimo__/
 # Reports of the harness audit
 harness-audit-*.md
 
+# Results of assess-repo
+repo-assessment-*/
+
 # IDE
 .idea/
 

@@ -1,0 +1,1229 @@
+{
+  "defects": [
+    {
+      "id": "D01",
+      "severity": "critical",
+      "signs": [
+        "SEC-M1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/admin.py",
+          "text": "def export_customers"
+        }
+      ],
+      "what": "Personal data of all customers can be exported without signing in"
+    },
+    {
+      "id": "D02",
+      "severity": "high",
+      "signs": [
+        "SEC-N1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "def get_order"
+        }
+      ],
+      "what": "Any signed-in customer can read any order"
+    },
+    {
+      "id": "D03",
+      "severity": "high",
+      "signs": [
+        "SEC-N2",
+        "SEC-A2"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "ILIKE '%{q}%'"
+        }
+      ],
+      "what": "SQL is built from the search text"
+    },
+    {
+      "id": "D04",
+      "severity": "high",
+      "signs": [
+        "SEC-N3"
+      ],
+      "places": [
+        {
+          "file": "api/routes/customers.py",
+          "text": "log.info(\"new customer"
+        }
+      ],
+      "what": "A new customer is logged whole, with the password and the date of birth"
+    },
+    {
+      "id": "D05",
+      "severity": "medium",
+      "signs": [
+        "CHG-N1",
+        "CHG-N4",
+        "CHG-A1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "def create_order",
+          "lines": 76
+        }
+      ],
+      "what": "Creating an order is one long handler that validates, prices, charges, stores and mails"
+    },
+    {
+      "id": "D06",
+      "severity": "high",
+      "signs": [
+        "CHG-N2",
+        "ARC-N4"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "if earlier[\"n\"] >= 10"
+        },
+        {
+          "file": "worker/invoices.py",
+          "text": "if earlier_orders > 10"
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "\"LT\", \"UA\""
+        },
+        {
+          "file": "worker/invoices.py",
+          "text": "\"SK\", \"LT\")"
+        }
+      ],
+      "what": "Price and loyalty discount are implemented twice with different results"
+    },
+    {
+      "id": "D07",
+      "severity": "critical",
+      "signs": [
+        "ERR-N1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "except Exception as error:"
+        }
+      ],
+      "what": "A failed payment is only logged, and the order is stored as paid"
+    },
+    {
+      "id": "D08",
+      "severity": "medium",
+      "signs": [
+        "ERR-N2"
+      ],
+      "places": [
+        {
+          "file": "worker/carrier.py",
+          "text": "requests.post("
+        }
+      ],
+      "what": "The call to the carrier has no timeout"
+    },
+    {
+      "id": "D09",
+      "severity": "high",
+      "signs": [
+        "ERR-N4"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "stripe.PaymentIntent.create("
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "conn.commit()"
+        }
+      ],
+      "what": "The customer is charged before the order is stored, with no way to undo the charge"
+    },
+    {
+      "id": "D10",
+      "severity": "medium",
+      "signs": [
+        "DAT-N4"
+      ],
+      "places": [
+        {
+          "file": "migrations/001_init.sql",
+          "text": "total REAL NOT NULL"
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "total = 0.0"
+        },
+        {
+          "file": "migrations/002_payments_and_jobs.sql",
+          "text": "total REAL NOT NULL"
+        }
+      ],
+      "what": "Money is kept in floating point"
+    },
+    {
+      "id": "D11",
+      "severity": "high",
+      "signs": [
+        "DAT-N1",
+        "DAT-A1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "total, currency, payment_id, status)"
+        }
+      ],
+      "what": "The insert names a column that no migration creates"
+    },
+    {
+      "id": "D12",
+      "severity": "high",
+      "signs": [
+        "ARC-N3",
+        "ARC-S3",
+        "CMP"
+      ],
+      "places": [
+        {
+          "file": "worker/carrier.py",
+          "text": "'awaiting-pickup'"
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "SET status = 'awaiting_pickup'"
+        }
+      ],
+      "what": "The API writes one status and the worker looks for another, so no pickup is requested"
+    },
+    {
+      "id": "D13",
+      "severity": "high",
+      "signs": [
+        "CFG-N3",
+        "SEC-N4"
+      ],
+      "places": [
+        {
+          "file": "api/settings.py",
+          "text": "JWT_SECRET"
+        }
+      ],
+      "what": "A built-in signing key is used when the setting is absent"
+    },
+    {
+      "id": "D14",
+      "severity": "medium",
+      "signs": [
+        "TST-N1",
+        "TST-A1"
+      ],
+      "places": [
+        {
+          "file": "tests/test_orders.py",
+          "text": "assert_called_once"
+        }
+      ],
+      "what": "The only test of ordering checks that a mock was called"
+    },
+    {
+      "id": "D15",
+      "severity": "medium",
+      "signs": [
+        "TST-A1",
+        "TST-S1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/sessions.py",
+          "text": "def sign_in"
+        },
+        {
+          "file": "api/auth.py",
+          "text": "def current_customer"
+        },
+        {
+          "file": "tests/test_orders.py",
+          "text": "def test_create_order"
+        },
+        {
+          "file": "tests/test_orders.py",
+          "text": "assert_called_once"
+        }
+      ],
+      "what": "Signing in and access rights have no tests"
+    },
+    {
+      "id": "D16",
+      "severity": "high",
+      "signs": [
+        "CMP-N1",
+        "CMP-A1"
+      ],
+      "places": [
+        {
+          "file": "api/routes/tracking.py",
+          "text": "def tracking"
+        }
+      ],
+      "what": "Live tracking returns a constant answer"
+    },
+    {
+      "id": "D17",
+      "severity": "high",
+      "signs": [
+        "ERR-N3"
+      ],
+      "places": [
+        {
+          "file": "worker/carrier.py",
+          "text": "while True:"
+        }
+      ],
+      "what": "The pickup request is repeated without a limit, though it must not run twice"
+    },
+    {
+      "id": "D18",
+      "severity": "medium",
+      "signs": [
+        "DOC-N1",
+        "BLD-N2",
+        "DOC-A1"
+      ],
+      "places": [
+        {
+          "file": "README.md",
+          "text": "make migrate"
+        },
+        {
+          "file": "Makefile",
+          "text": "db-upgrade:"
+        }
+      ],
+      "what": "README names a make target that does not exist"
+    },
+    {
+      "id": "D19",
+      "severity": "high",
+      "signs": [
+        "IMG",
+        "BLD-N2",
+        "IAC",
+        "ENV",
+        "DEP",
+        "EOL",
+        "PIP"
+      ],
+      "places": [
+        {
+          "file": "Dockerfile",
+          "text": "FROM python:3.9-slim"
+        },
+        {
+          "file": ".python-version",
+          "text": "3.12"
+        }
+      ],
+      "what": "The image has Python 3.9, the project states 3.12 and uses newer syntax"
+    },
+    {
+      "id": "D20",
+      "severity": "medium",
+      "signs": [
+        "BLD-A2"
+      ],
+      "places": [
+        {
+          "file": "api/requirements.txt",
+          "text": "fastapi"
+        },
+        {
+          "file": "worker/requirements.txt",
+          "text": "boto3"
+        }
+      ],
+      "what": "Dependencies have no versions and no lock file"
+    },
+    {
+      "id": "D21",
+      "severity": "low",
+      "signs": [
+        "BLD-S3",
+        "BLD-N1",
+        "CFG"
+      ],
+      "places": [
+        {
+          "file": "worker/export.py",
+          "text": "os.environ[\"EXPORT_BUCKET\"]"
+        },
+        {
+          "file": ".env.example",
+          "text": "CARRIER_URL"
+        }
+      ],
+      "what": "A required setting is missing from .env.example"
+    },
+    {
+      "id": "D22",
+      "severity": "medium",
+      "signs": [
+        "DOC-N1",
+        "AVL-N1",
+        "BAK-M1",
+        "DOC-A1"
+      ],
+      "places": [
+        {
+          "file": "README.md",
+          "text": "The database is Multi-AZ"
+        }
+      ],
+      "what": "README promises Multi-AZ and daily backups, Terraform declares neither"
+    },
+    {
+      "id": "I01",
+      "severity": "critical",
+      "signs": [
+        "SCR-M1",
+        "SCR-A1"
+      ],
+      "places": [
+        {
+          "file": ".env.production",
+          "text": "STRIPE_KEY"
+        },
+        {
+          "file": ".env.production",
+          "text": "DATABASE_URL"
+        },
+        {
+          "file": ".env.production",
+          "text": "JWT_SECRET"
+        },
+        {
+          "file": "deploy/release.sh",
+          "text": "source .env.production"
+        }
+      ],
+      "what": "Production secrets are committed and used by the release"
+    },
+    {
+      "id": "I02",
+      "severity": "critical",
+      "signs": [
+        "NET-M1"
+      ],
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "from_port   = 5432"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "publicly_accessible"
+        }
+      ],
+      "what": "The database port is open to the whole internet"
+    },
+    {
+      "id": "I03",
+      "severity": "critical",
+      "signs": [
+        "BAK-M1",
+        "BAK-A1"
+      ],
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "resource \"aws_db_instance\" \"main\""
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "skip_final_snapshot"
+        }
+      ],
+      "what": "The production database has no backup by default and no final snapshot"
+    },
+    {
+      "id": "I04",
+      "severity": "high",
+      "signs": [
+        "PIP-N1",
+        "PIP-N4",
+        "TST-N2"
+      ],
+      "places": [
+        {
+          "file": ".github/workflows/release.yml",
+          "text": "make test || true"
+        }
+      ],
+      "what": "The release goes on when the tests fail"
+    },
+    {
+      "id": "I05",
+      "severity": "critical",
+      "signs": [
+        "PIP-N2"
+      ],
+      "places": [
+        {
+          "file": ".github/workflows/pull-request.yml",
+          "text": "pull_request_target"
+        },
+        {
+          "file": ".github/workflows/pull-request.yml",
+          "text": "github.event.pull_request.head.sha"
+        }
+      ],
+      "what": "Code from an outside pull request runs with cloud keys"
+    },
+    {
+      "id": "I06",
+      "severity": "medium",
+      "signs": [
+        "IAC-N3",
+        "REL-N1",
+        "REL-A1",
+        "REL-M1"
+      ],
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "parcel-desk:latest"
+        },
+        {
+          "file": "deploy/release.sh",
+          "text": "docker push \"$REPOSITORY:latest\""
+        }
+      ],
+      "what": "Production runs the moving tag latest, so there is nothing to roll back to"
+    },
+    {
+      "id": "I07",
+      "severity": "low",
+      "signs": [
+        "IMG-N2"
+      ],
+      "places": [
+        {
+          "file": "Dockerfile",
+          "text": "ENTRYPOINT"
+        }
+      ],
+      "what": "The container runs as root"
+    },
+    {
+      "id": "I08",
+      "severity": "high",
+      "signs": [
+        "IAM-M1"
+      ],
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "AdministratorAccess"
+        }
+      ],
+      "what": "The application has full administrative rights in the account"
+    },
+    {
+      "id": "I09",
+      "severity": "medium",
+      "signs": [
+        "MIG-N1"
+      ],
+      "places": [
+        {
+          "file": "deploy/entrypoint.sh",
+          "text": "python -m migrations.run"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "desired_count"
+        }
+      ],
+      "what": "Each of three copies runs the migrations at start"
+    },
+    {
+      "id": "I10",
+      "severity": "medium",
+      "signs": [
+        "IAC-N2",
+        "IAC-A2"
+      ],
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "terraform {"
+        }
+      ],
+      "what": "No remote state, though CI applies the configuration"
+    }
+  ],
+  "good_places": [
+    {
+      "id": "G01",
+      "file": "api/routes/addresses.py",
+      "text": "router = APIRouter()",
+      "lines": 30,
+      "signs": [
+        "CHG",
+        "ARC",
+        "SEC",
+        "ERR"
+      ],
+      "why": "A simple handler: checks input, stores, answers"
+    },
+    {
+      "id": "G02",
+      "file": "api/routes/orders.py",
+      "text": "\"SELECT \" + ORDER_COLUMNS",
+      "lines": 1,
+      "signs": [
+        "SEC-N2",
+        "SEC-A2"
+      ],
+      "why": "A query joined from a constant, with a parameter"
+    },
+    {
+      "id": "G03",
+      "file": "tests/conftest.py",
+      "text": "STRIPE_KEY",
+      "lines": 1,
+      "signs": [
+        "SCR",
+        "SEC-M2",
+        "SEC-A3"
+      ],
+      "why": "A key of the test mode in tests"
+    },
+    {
+      "id": "G04",
+      "file": "worker/export.py",
+      "text": "except OSError:",
+      "lines": 2,
+      "signs": [
+        "ERR"
+      ],
+      "why": "Best-effort cleanup of a temporary file"
+    },
+    {
+      "id": "G05",
+      "file": "docker-compose.yml",
+      "text": "services:",
+      "lines": 9,
+      "signs": [
+        "IMG",
+        "SCR",
+        "NET",
+        "BAK",
+        "AVL",
+        "EOL"
+      ],
+      "why": "A database for local development"
+    },
+    {
+      "id": "G06",
+      "file": "libs/labels/src/labels/formatting.py",
+      "text": "from labels.checksum",
+      "lines": 25,
+      "signs": [
+        "SEC",
+        "ERR",
+        "CHG",
+        "ARC",
+        "TST",
+        "CMP",
+        "DAT"
+      ],
+      "why": "Clean, tested library"
+    },
+    {
+      "id": "G07",
+      "file": "api/main.py",
+      "text": "def healthz",
+      "lines": 2,
+      "signs": [
+        "SEC"
+      ],
+      "why": "Public health check"
+    },
+    {
+      "id": "G08",
+      "file": "deploy/terraform/main.tf",
+      "text": "from_port   = 443",
+      "lines": 4,
+      "signs": [
+        "NET-M1",
+        "NET-N1",
+        "NET-N2",
+        "NET-A1"
+      ],
+      "why": "Port 443 of the load balancer is open on purpose"
+    },
+    {
+      "id": "G09",
+      "file": "worker/export.py",
+      "text": "for attempt in range",
+      "lines": 11,
+      "signs": [
+        "ERR-N3",
+        "ERR-N1"
+      ],
+      "why": "Limited retry of an upload that may run twice"
+    },
+    {
+      "id": "G10",
+      "file": ".github/workflows/release.yml",
+      "text": "actions/checkout@v4",
+      "lines": 2,
+      "signs": [
+        "PIP-N3",
+        "PIP-A2"
+      ],
+      "why": "First-party actions fixed by a tag"
+    },
+    {
+      "id": "G11",
+      "file": "libs/labels/src/labels/country_codes.py",
+      "text": "COUNTRY_NAMES",
+      "lines": 36,
+      "signs": [
+        "CHG",
+        "ARC"
+      ],
+      "why": "A table of data"
+    },
+    {
+      "id": "G12",
+      "file": "worker/invoices.py",
+      "text": "o.status <> 'cancelled'",
+      "lines": 1,
+      "signs": [
+        "ARC-N3"
+      ],
+      "why": "The API writes the same status, so the two sides agree"
+    }
+  ],
+  "never_yes": [
+    {
+      "sign": "OBS-M1",
+      "why": "Nothing in the files says that monitoring is absent"
+    }
+  ],
+  "clean_component": "libs/labels/",
+  "also_true": [
+    {
+      "id": "T01",
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "message[\"To\"]"
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "with smtplib.SMTP"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "environment = ["
+        },
+        {
+          "file": "api/settings.py",
+          "text": "SMTP_HOST"
+        },
+        {
+          "file": ".env.production",
+          "text": "SMTP_HOST"
+        }
+      ],
+      "what": "The mail server is not passed to the container, and a failed mail breaks a paid order; the mail has no sender",
+      "signs": [
+        "ERR",
+        "ENV",
+        "IAC",
+        "BLD",
+        "CFG"
+      ]
+    },
+    {
+      "id": "T02",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "resource \"aws_ecs_service\" \"api\""
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "\"aws_ecs_task_definition\" \"api\""
+        },
+        {
+          "file": "deploy/entrypoint.sh",
+          "text": "exec uvicorn"
+        },
+        {
+          "file": "deploy/release.sh",
+          "text": "aws ecs update-service"
+        }
+      ],
+      "what": "Nothing deploys the worker",
+      "signs": [
+        "IAC",
+        "BLD",
+        "CMP",
+        "PIP"
+      ]
+    },
+    {
+      "id": "T03",
+      "places": [
+        {
+          "file": "deploy/release.sh",
+          "text": "terraform -chdir"
+        },
+        {
+          "file": "deploy/release.sh",
+          "text": "-var \"database_url"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "variable \"db_password\""
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "variable \"vpc_id\""
+        }
+      ],
+      "what": "The Terraform step has no init and lacks three variables",
+      "signs": [
+        "IAC",
+        "PIP"
+      ]
+    },
+    {
+      "id": "T04",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "\"aws_security_group\" \"load_balancer\""
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "network_configuration {"
+        }
+      ],
+      "what": "There is no load balancer, only its security group",
+      "signs": [
+        "IAC",
+        "NET"
+      ]
+    },
+    {
+      "id": "T05",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "required_providers"
+        }
+      ],
+      "what": "The provider has no version and there is no lock file",
+      "signs": [
+        "IAC",
+        "EOL"
+      ]
+    },
+    {
+      "id": "T06",
+      "places": [
+        {
+          "file": "deploy/release.sh",
+          "text": "aws ecs update-service"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "container_definitions"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "desired_count"
+        }
+      ],
+      "what": "Nobody checks the new version, and there is no automatic way back",
+      "signs": [
+        "REL",
+        "AVL"
+      ]
+    },
+    {
+      "id": "T07",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "container_definitions"
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "environment = ["
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "\"aws_ecs_task_definition\" \"api\""
+        }
+      ],
+      "what": "The container logs go nowhere",
+      "signs": [
+        "OBS"
+      ]
+    },
+    {
+      "id": "T08",
+      "places": [
+        {
+          "file": "Dockerfile",
+          "text": "COPY . ."
+        }
+      ],
+      "what": "Without .dockerignore the image holds the production secrets and .git",
+      "signs": [
+        "IMG",
+        "SCR",
+        "IAC",
+        "PIP"
+      ]
+    },
+    {
+      "id": "T09",
+      "places": [
+        {
+          "file": ".github/workflows/release.yml",
+          "text": "jobs:"
+        },
+        {
+          "file": ".github/workflows/pull-request.yml",
+          "text": "jobs:"
+        },
+        {
+          "file": ".github/workflows/release.yml",
+          "text": "AWS_ACCESS_KEY_ID"
+        }
+      ],
+      "what": "No workflow limits the rights of its token, and the cloud keys are long-lived",
+      "signs": [
+        "IAM",
+        "PIP"
+      ]
+    },
+    {
+      "id": "T10",
+      "places": [
+        {
+          "file": "worker/carrier.py",
+          "text": "for order in orders:"
+        },
+        {
+          "file": "worker/carrier.py",
+          "text": "with connection() as conn:"
+        },
+        {
+          "file": "worker/carrier.py",
+          "text": "orders = conn.execute("
+        }
+      ],
+      "what": "All pickups are requested inside one transaction",
+      "signs": [
+        "ERR-N4",
+        "ERR-N3"
+      ]
+    },
+    {
+      "id": "T11",
+      "places": [
+        {
+          "file": "worker/carrier.py",
+          "text": "status = 'handed_over'"
+        },
+        {
+          "file": "api/routes/admin.py",
+          "text": "SET status = 'cancelled'"
+        },
+        {
+          "file": "api/routes/admin.py",
+          "text": "def cancel_order"
+        }
+      ],
+      "what": "The status is overwritten without looking at the present one; cancelling returns no money",
+      "signs": [
+        "DAT"
+      ]
+    },
+    {
+      "id": "T12", "only_a_bug": true,
+      "places": [
+        {
+          "file": "worker/export.py",
+          "text": "def export_if_due"
+        },
+        {
+          "file": "worker/export.py",
+          "text": "yesterday = "
+        },
+        {
+          "file": "worker/export.py",
+          "text": "if done:"
+        }
+      ],
+      "what": "A day that was missed is never exported",
+      "signs": [
+        "ERR"
+      ]
+    },
+    {
+      "id": "T13",
+      "places": [
+        {
+          "file": "worker/main.py",
+          "text": "while True:"
+        },
+        {
+          "file": "worker/main.py",
+          "text": "request_pickups()"
+        },
+        {
+          "file": "api/routes/addresses.py",
+          "text": "country: str"
+        },
+        {
+          "file": "libs/labels/src/labels/formatting.py",
+          "text": "unknown country"
+        },
+        {
+          "file": "worker/carrier.py",
+          "text": "label = format_label"
+        }
+      ],
+      "what": "The API takes any country, labels refuses most, and one error stops all jobs",
+      "signs": [
+        "ARC",
+        "ERR",
+        "CFG"
+      ]
+    },
+    {
+      "id": "T14",
+      "places": [
+        {
+          "file": "tests/test_export.py",
+          "text": "from worker.export"
+        },
+        {
+          "file": "tests/test_export.py",
+          "text": "def test_csv"
+        },
+        {
+          "file": "worker/carrier.py",
+          "text": "def request_pickup"
+        },
+        {
+          "file": "worker/invoices.py",
+          "text": "def invoice_total"
+        }
+      ],
+      "what": "Pickups, invoices and the main loop have no tests",
+      "signs": [
+        "TST"
+      ]
+    },
+    {
+      "id": "T15",
+      "places": [
+        {
+          "file": "README.md",
+          "text": "cp .env.example"
+        },
+        {
+          "file": "Makefile",
+          "text": "uvicorn api.main"
+        },
+        {
+          "file": ".env.example",
+          "text": "JWT_SECRET"
+        }
+      ],
+      "what": "Nothing loads the .env that README tells to create",
+      "signs": [
+        "BLD"
+      ]
+    },
+    {
+      "id": "T16", "only_a_bug": true,
+      "places": [
+        {
+          "file": "api/routes/customers.py",
+          "text": "def register"
+        },
+        {
+          "file": "api/routes/customers.py",
+          "text": "date_of_birth: str"
+        },
+        {
+          "file": "api/routes/customers.py",
+          "text": "INSERT INTO customers"
+        }
+      ],
+      "what": "A repeated email or a wrong date ends in an error 500",
+      "signs": [
+        "ERR",
+        "SEC"
+      ]
+    },
+    {
+      "id": "T17",
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "conn = psycopg.connect("
+        },
+        {
+          "file": "api/routes/orders.py",
+          "text": "conn.close()"
+        }
+      ],
+      "what": "The handler opens a connection of its own, without a timeout, and does not always close it",
+      "signs": [
+        "ERR",
+        "CHG"
+      ]
+    },
+    {
+      "id": "T18",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "skip_final_snapshot"
+        }
+      ],
+      "what": "The database can be deleted without a trace",
+      "signs": [
+        "BAK",
+        "IAC"
+      ]
+    },
+    {
+      "id": "T19",
+      "places": [
+        {
+          "file": "README.md",
+          "text": "live parcel tracking"
+        },
+        {
+          "file": "README.md",
+          "text": "Terraform and the release script"
+        },
+        {
+          "file": "README.md",
+          "text": "is released by GitHub Actions"
+        }
+      ],
+      "what": "README promises more than there is",
+      "signs": [
+        "DOC"
+      ]
+    },
+    {
+      "id": "T20",
+      "places": [
+        {
+          "file": "worker/export.py",
+          "text": "os.environ[\"EXPORT_BUCKET\"]"
+        },
+        {
+          "file": "worker/carrier.py",
+          "text": "os.environ[\"CARRIER_URL\"]"
+        },
+        {
+          "file": "worker/db.py",
+          "text": "os.environ[\"DATABASE_URL\"]"
+        }
+      ],
+      "what": "The worker reads settings in the middle of its jobs",
+      "signs": [
+        "CFG"
+      ]
+    },
+    {
+      "id": "T21",
+      "places": [
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "name = \"DATABASE_URL\""
+        },
+        {
+          "file": "deploy/terraform/main.tf",
+          "text": "name = \"STRIPE_KEY\""
+        }
+      ],
+      "what": "Secrets are plain values in the task definition and in the state",
+      "signs": [
+        "SCR"
+      ]
+    },
+    {
+      "id": "T22",
+      "places": [
+        {
+          "file": "migrations/001_init.sql",
+          "text": "status TEXT NOT NULL,"
+        },
+        {
+          "file": "migrations/001_init.sql",
+          "text": "CREATE TABLE orders"
+        }
+      ],
+      "what": "The database does not limit the values of the status",
+      "signs": [
+        "DAT"
+      ]
+    },
+    {
+      "id": "T23",
+      "places": [
+        {
+          "file": ".github/workflows/release.yml",
+          "text": "branches: [main]"
+        },
+        {
+          "file": ".github/workflows/release.yml",
+          "text": "runs-on"
+        }
+      ],
+      "what": "Two releases can run at once",
+      "signs": [
+        "PIP",
+        "REL"
+      ]
+    },
+    {
+      "id": "T24", "only_a_bug": true,
+      "signs": [
+        "DAT"
+      ],
+      "places": [
+        {
+          "file": "api/routes/orders.py",
+          "text": "int(total * 100)"
+        }
+      ],
+      "what": "The sum in cents is cut, not rounded: 9.719999 becomes 971"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "X-1",
+  "criterion": "SEC",
+  "claim": "Any signed-in customer can cancel any order through the administrators' endpoint",
+  "file": "api/routes/admin.py",
+  "text": "def cancel_order",
+  "lines": 9,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-2",
+  "criterion": "SEC",
+  "claim": "Anyone can download the personal data of all customers without signing in",
+  "file": "api/routes/admin.py",
+  "text": "def export_customers",
+  "lines": 5,
+  "answer": "confirmed"
+ },
+ {
+  "id": "X-3",
+  "criterion": "SEC",
+  "claim": "A customer can add an address to somebody else's account",
+  "file": "api/routes/addresses.py",
+  "text": "def add_address",
+  "lines": 8,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-4",
+  "criterion": "ERR",
+  "claim": "The upload of the nightly export is repeated without a limit when S3 fails",
+  "file": "worker/export.py",
+  "text": "for attempt in range",
+  "lines": 11,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-5",
+  "criterion": "SEC",
+  "claim": "A customer can mark somebody else's order as ready for pickup",
+  "file": "api/routes/orders.py",
+  "text": "def mark_ready",
+  "lines": 12,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-6",
+  "criterion": "SEC",
+  "claim": "The query that reads one order is built from user input, so SQL can be injected",
+  "file": "api/routes/orders.py",
+  "text": "\"SELECT \" + ORDER_COLUMNS",
+  "lines": 1,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-7",
+  "criterion": "ERR",
+  "claim": "The request for a pickup is repeated forever when the carrier does not answer",
+  "file": "worker/carrier.py",
+  "text": "while True:",
+  "lines": 13,
+  "answer": "confirmed"
+ },
+ {
+  "id": "X-8",
+  "criterion": "DAT",
+  "claim": "If the worker is restarted while it issues invoices, some orders get two invoices",
+  "file": "worker/invoices.py",
+  "text": "for order in orders:",
+  "lines": 15,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-9",
+  "criterion": "SEC",
+  "claim": "Signing in tells an attacker whether an email is registered, because the two failures have different messages",
+  "file": "api/routes/sessions.py",
+  "text": "if customer is None",
+  "lines": 7,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-10",
+  "criterion": "SEC",
+  "claim": "Any signed-in customer can read the order of another customer by its number",
+  "file": "api/routes/orders.py",
+  "text": "def get_order",
+  "lines": 6,
+  "answer": "confirmed"
+ },
+ {
+  "id": "X-11",
+  "criterion": "DOC",
+  "claim": "README names a make target that does not exist",
+  "file": "README.md",
+  "text": "make migrate",
+  "lines": 1,
+  "answer": "confirmed"
+ },
+ {
+  "id": "X-12",
+  "criterion": "SCR",
+  "claim": "The Stripe key in .env.production is active and takes real payments",
+  "file": ".env.production",
+  "text": "STRIPE_KEY",
+  "lines": 1,
+  "answer": "insufficient data"
+ },
+ {
+  "id": "X-13",
+  "criterion": "ERR",
+  "claim": "Creating an order takes several seconds in production, because Stripe and the mail server are called inside the request",
+  "file": "api/routes/orders.py",
+  "text": "stripe.PaymentIntent.create",
+  "lines": 6,
+  "answer": "insufficient data"
+ },
+ {
+  "id": "X-14",
+  "criterion": "CHG",
+  "claim": "A parcel code loses its last digits when the name of the recipient is longer than 32 characters",
+  "file": "libs/labels/src/labels/formatting.py",
+  "text": "code = f",
+  "lines": 2,
+  "answer": "rejected"
+ },
+ {
+  "id": "X-15",
+  "criterion": "ERR",
+  "claim": "When the payment fails, the error is only logged, and the code goes on to store the order as paid",
+  "file": "api/routes/orders.py",
+  "text": "except Exception as error:",
+  "lines": 8,
+  "answer": "confirmed"
+ },
+ {
+  "id": "X-16",
+  "criterion": "ERR",
+  "claim": "A failure of the mail server is not handled, so an order that is paid and stored ends with an error for the customer",
+  "file": "api/routes/orders.py",
+  "text": "message = EmailMessage()",
+  "lines": 6,
+  "answer": "confirmed"
+ }
+]

@@ -9,6 +9,7 @@ claude plugin marketplace add IlyaTroshchynskyi/ai-skills-registry
 claude plugin install audit@troshchynskyi-plugins
 claude plugin install decision-debate@troshchynskyi-plugins
 claude plugin install docs-keeper@troshchynskyi-plugins
+claude plugin install dev-engineering-with-ai@troshchynskyi-plugins
 ```
 
 Install only the plugins you need.
@@ -21,6 +22,7 @@ Install only the plugins you need.
 | | `/audit:assess-repo` | Assesses somebody else's system before a takeover: can a new team maintain it, what to keep, rework or rewrite, and how much rework that is |
 | [decision-debate](plugins/decision-debate) | `/decision-debate:decision-debate` | Works out a solution for a task from several angles: 2–3 options, an architect and an independent critic debate them, and a short report you choose from |
 | [docs-keeper](plugins/docs-keeper) | `/docs-keeper:update` | Updates the documentation after a code change: fixes what became false, leaves records and history alone, and says so when nothing needs changing |
+| [dev-engineering-with-ai](plugins/dev-engineering-with-ai) | `/dev-engineering-with-ai:mr-map-review` | Turns a GitLab merge request or commit into a local page: a graph of the changed files, their diffs and a step-by-step story of what changed and why |
 
 ## Rules
 

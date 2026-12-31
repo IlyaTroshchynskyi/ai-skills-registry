@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  Modified by Illia Troshchynskyi: this file comes from assets/index.tmpl of the repo-walkthrough skill 1.0.0.
+  Audio, speech, playback, video mode and web fonts were removed. GitLab links, blocks with several files,
+  the comparison with the task, the step scale, the panel of adjustable width, the light theme and syntax colours
+  were added.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map of changes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2319212d'/%3E%3Cpath d='M10 10v12M10 16h12' stroke='%238ab4f8' stroke-width='2.5'/%3E%3Cg fill='%238ab4f8'%3E%3Ccircle cx='10' cy='9' r='3.5'/%3E%3Ccircle cx='10' cy='23' r='3.5'/%3E%3Ccircle cx='23' cy='16' r='3.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --card: #f8fafc;
+    --panel: #f1f4f9;
+    --panel-hover: #e2e9f3;
+    --line: #d3dbe6;
+    --line-bright: #a5b3c6;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #56657b;
+    --accent: #1557c0;
+    --accent-line: #1a73e8;
+    --accent-fill: rgba(26, 115, 232, 0.1);
+    --accent-passed: rgba(26, 115, 232, 0.45);
+    --glow: rgba(26, 115, 232, 0.35);
+    --added: #146c2e;
+    --deleted: #b3261e;
+    --warning: #7a4f00;
+    --warning-fill: #fff5d9;
+    --shadow: rgba(15, 23, 42, 0.18);
+    --tint-blue: rgba(66, 133, 244, 0.07);
+    --tint-green: rgba(52, 168, 83, 0.06);
+    --chip: rgba(15, 23, 42, 0.06);
+    --chip-quiet: rgba(86, 101, 123, 0.14);
+    --code: #ffffff;
+    --code-ink: #1e293b;
+    --code-added: rgba(46, 160, 67, 0.15);
+    --code-added-ink: #0f5323;
+    --code-deleted: rgba(218, 54, 51, 0.12);
+    --code-deleted-ink: #8c1d18;
+    --node: #ffffff;
+    --node-line: #b3bfd0;
+    --node-hover: #eef4ff;
+    --node-hover-line: #7487a1;
+    --node-selected: #e6effe;
+    --edge: #9aa8bd;
+    --edge-arrow: #7d8da5;
+    --edge-selected: #0f172a;
+    --layer-label-shade: #000000;
+    --code-comment: #566173;
+    --code-string: #8f3d0a;
+    --code-constant: #08633f;
+    --code-keyword: #7a2fb5;
+    --code-type: #0c5f6c;
+    --code-function: #1f4fb8;
+    --code-key: #8a2c5b;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --surface: #131922;
+    --card: #10151d;
+    --panel: #19212d;
+    --panel-hover: #222d3d;
+    --line: #283344;
+    --line-bright: #3b4c66;
+    --ink: #f1f5f9;
+    --ink-2: #cbd5e1;
+    --ink-3: #94a3b8;
+    --accent: #8ab4f8;
+    --accent-line: #4285f4;
+    --accent-fill: rgba(66, 133, 244, 0.18);
+    --accent-passed: rgba(66, 133, 244, 0.55);
+    --glow: rgba(138, 180, 248, 0.6);
+    --added: #81c995;
+    --deleted: #f28b82;
+    --warning: #fdd663;
+    --warning-fill: #2a2618;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --tint-blue: rgba(66, 133, 244, 0.06);
+    --tint-green: rgba(52, 168, 83, 0.05);
+    --chip: rgba(255, 255, 255, 0.07);
+    --chip-quiet: rgba(148, 163, 184, 0.16);
+    --code: #0a0e14;
+    --code-ink: #e2e8f0;
+    --code-added: rgba(52, 168, 83, 0.14);
+    --code-added-ink: #a8dab5;
+    --code-deleted: rgba(234, 67, 53, 0.14);
+    --code-deleted-ink: #f6aea9;
+    --node: #121822;
+    --node-line: #33425a;
+    --node-hover: #1a2433;
+    --node-hover-line: #64748b;
+    --node-selected: #1b283d;
+    --edge: #3b4c66;
+    --edge-arrow: #475569;
+    --edge-selected: #ffffff;
+    --layer-label-shade: #ffffff;
+    --code-comment: #93a1b5;
+    --code-string: #f0b27a;
+    --code-constant: #b5cea8;
+    --code-keyword: #cba6f7;
+    --code-type: #6fd3c7;
+    --code-function: #8fbcff;
+    --code-key: #f2a7c3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100vh; width: 100vw; overflow: hidden;
+    background: var(--bg); color: var(--ink-2);
+    font: 13.5px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; flex-direction: column; }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  header {
+    display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap;
+    padding: 9px 18px; background: var(--surface);
+    border-bottom: 1px solid var(--line); flex-shrink: 0;
+  }
+  header h1 { font: 700 15px/1.4 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+  header .sub { font-size: 12.5px; color: var(--ink-3); }
+  header .links { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+
+  button, .link-button {
+    background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 11px; font: 500 12px var(--sans);
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.14s, border-color 0.14s;
+    user-select: none; white-space: nowrap;
+  }
+  button:hover:not(:disabled), .link-button:hover {
+    background: var(--panel-hover); border-color: var(--line-bright);
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  #task-check {
+    position: relative; z-index: 20; flex-shrink: 0;
+    padding: 6px 18px; border-bottom: 1px solid var(--line);
+    background: var(--surface); color: var(--ink-3); font-size: 12.5px;
+  }
+  #task-check.has-mismatches { background: var(--warning-fill); color: var(--ink-2); }
+  #task-check summary { cursor: pointer; font-weight: 600; color: var(--warning); }
+  #task-check .mismatches {
+    position: absolute; top: 100%; left: 0; right: 0; max-height: 60vh; overflow-y: auto;
+    padding: 10px 24px 14px 40px; background: var(--warning-fill); border-bottom: 1px solid var(--line-bright);
+    box-shadow: 0 14px 30px var(--shadow);
+  }
+  #task-check li { margin: 7px 0; max-width: 1000px; font-size: 13.5px; }
+  #task-check li a { font: 500 12px var(--mono); overflow-wrap: anywhere; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  #graph-wrap {
+    flex: 1.65; position: relative; min-width: 0; overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 15%, var(--tint-blue) 0%, transparent 45%),
+      radial-gradient(circle at 80% 85%, var(--tint-green) 0%, transparent 45%),
+      var(--bg);
+  }
+  #graph-svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+  #graph-svg.panning { cursor: grabbing; }
+
+  .layer-band-rect { rx: 10; stroke-width: 1; }
+  .layer-band-label {
+    fill: color-mix(in srgb, var(--layer) 58%, var(--layer-label-shade));
+    font: 700 11px var(--sans); letter-spacing: 0.05em;
+    text-transform: uppercase; pointer-events: none; opacity: 0.9;
+  }
+
+  .edge-group { cursor: pointer; transition: opacity 0.3s ease; }
+  .edge-hit { fill: none; stroke: transparent; stroke-width: 14; }
+  .edge-path {
+    fill: none; stroke: var(--edge); stroke-width: 1.85;
+    transition: stroke 0.3s ease, stroke-width 0.3s ease;
+  }
+  .edge-group:hover .edge-path { stroke: var(--accent); stroke-width: 2.6; }
+  .edge-path.flow-step, .edge-path.flow-in, .edge-path.flow-out {
+    stroke: var(--accent); stroke-width: 2.5;
+    stroke-dasharray: 7 5; animation: dash 0.55s linear infinite;
+  }
+  .edge-path.flow-out { stroke: var(--added); }
+  .edge-path.selected-edge { stroke: var(--edge-selected); stroke-width: 2.8; }
+  @keyframes dash { to { stroke-dashoffset: -12; } }
+  .edge-label {
+    font: 500 10.5px var(--mono); fill: var(--ink); text-anchor: middle; pointer-events: none;
+    paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+  }
+
+  .node-group { cursor: pointer; transition: opacity 0.3s ease; }
+  .node-rect {
+    fill: var(--node); stroke: var(--node-line); stroke-width: 1.5; rx: 8;
+    transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+  }
+  .node-group.unchanged .node-rect { stroke-dasharray: 5 4; }
+  .node-group:hover .node-rect { fill: var(--node-hover); stroke: var(--node-hover-line); }
+  .node-title { fill: var(--ink-2); font: 600 12.5px var(--mono); pointer-events: none; }
+  .node-sub { fill: var(--ink-3); font: 400 11px var(--sans); pointer-events: none; }
+  .node-counts { font: 600 10px var(--mono); pointer-events: none; }
+  .node-counts .plus { fill: var(--added); }
+  .node-counts .minus { fill: var(--deleted); }
+  .node-group.selected .node-rect { fill: var(--node-selected); stroke: var(--accent); stroke-width: 2.4; }
+  .node-group.shown .node-rect {
+    stroke-width: 3; filter: drop-shadow(0 0 10px var(--glow));
+  }
+  .node-group.selected .node-title { fill: var(--ink); }
+  .node-group.selected .node-sub { fill: var(--ink-2); }
+  .node-group.neighbor-in .node-rect { stroke: var(--accent); stroke-width: 2; }
+  .node-group.neighbor-out .node-rect { stroke: var(--added); stroke-width: 2; }
+  .node-group.dimmed { opacity: 0.5; }
+  .edge-group.dimmed { opacity: 0.25; }
+
+  #panel-edge {
+    width: 9px; flex-shrink: 0; cursor: col-resize; touch-action: none;
+    background: var(--surface); border-left: 1px solid var(--line);
+    display: grid; place-items: center;
+  }
+  #panel-edge::before {
+    content: ""; width: 3px; height: 44px; border-radius: 999px; background: var(--line-bright);
+    transition: background 0.14s;
+  }
+  #panel-edge:hover::before, #panel-edge.dragged::before, #panel-edge:focus-visible::before { background: var(--accent); }
+  body.resizing { cursor: col-resize; user-select: none; }
+  aside {
+    width: 460px; flex-shrink: 0; min-width: 0;
+    background: var(--surface);
+    display: flex; flex-direction: column;
+  }
+  #story { padding: 16px 20px; max-height: 48%; overflow-y: auto; flex-shrink: 0; }
+  #step-number { color: var(--accent); font: 600 12px var(--sans); }
+  #step-title { margin: 2px 0 7px; font: 700 17px/1.35 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+  #step-title code { font-size: 15.5px; color: var(--warning); }
+  #step-text { font-size: 14.5px; line-height: 1.55; white-space: pre-line; }
+  #card {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px;
+    background: var(--card); border-top: 1px solid var(--line-bright);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-title {
+    font: 600 13px/1.4 var(--mono); color: var(--ink);
+    overflow-wrap: break-word;
+  }
+  .card-title a { text-decoration: none; }
+  .card-title a:hover { text-decoration: underline; }
+  .card-text { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; white-space: pre-line; }
+  .card-note { font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+  .card-text code, #step-text code, #task-check code {
+    font-size: 12px; background: var(--chip);
+    padding: 1px 5px; border-radius: 4px; color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .counts { display: flex; align-items: center; gap: 8px; font: 600 11px var(--mono); flex-shrink: 0; }
+  .pill {
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-fill); color: var(--accent);
+    font: 600 11px var(--sans);
+  }
+  .pill.unchanged { background: var(--chip-quiet); color: var(--ink-3); }
+  .count-added { color: var(--added); }
+  .count-deleted { color: var(--deleted); }
+
+  .file-entry { border: 1px solid var(--line); border-radius: 8px; flex-shrink: 0; }
+  .file-entry summary {
+    padding: 7px 10px; cursor: pointer; display: flex; gap: 10px; align-items: baseline;
+    font: 500 12px/1.45 var(--mono); color: var(--ink);
+  }
+  .file-entry .path { min-width: 0; overflow-wrap: break-word; }
+  .file-entry summary .counts { margin-left: auto; white-space: nowrap; }
+  .file-entry .file-body { padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+  pre {
+    background: var(--code); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px;
+    font: 11.5px/1.55 var(--mono); color: var(--code-ink);
+    white-space: pre-wrap; overflow-wrap: anywhere; flex-shrink: 0;
+  }
+  pre > span { display: block; margin: 0 -12px; padding: 0 12px; min-height: 1.55em; }
+  pre > .added { background: var(--code-added); }
+  pre > .deleted { background: var(--code-deleted); }
+  pre > .added > .sign { color: var(--code-added-ink); }
+  pre > .deleted > .sign { color: var(--code-deleted-ink); }
+  pre .mark-comment { color: var(--code-comment); }
+  pre .mark-string { color: var(--code-string); }
+  pre .mark-constant { color: var(--code-constant); }
+  pre .mark-keyword { color: var(--code-keyword); }
+  pre .mark-type { color: var(--code-type); }
+  pre .mark-function { color: var(--code-function); }
+  pre .mark-key { color: var(--code-key); }
+  pre > .hunk { color: var(--accent); }
+  pre > .hidden-lines { color: var(--warning); font-family: var(--sans); }
+
+  #dock {
+    background: var(--surface); border-top: 1px solid var(--line);
+    flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 9px 18px;
+  }
+  #dock > button { padding: 7px 15px; font-size: 13px; }
+  .camera-controls { display: flex; gap: 4px; margin-right: 8px; }
+  .camera-controls button { padding: 7px 10px; }
+  #next-button { background: var(--accent-fill); border-color: var(--accent-line); color: var(--accent); }
+  #step-scale { display: flex; gap: 5px; flex: 1; min-width: 0; }
+  #step-scale button {
+    flex: 1; min-width: 0; height: 18px; padding: 4px 0; background: none; border: none; border-radius: 6px;
+  }
+  #step-scale button::before {
+    content: ""; display: block; width: 100%; height: 8px; border-radius: 999px; background: var(--line);
+    transition: background 0.2s;
+  }
+  #step-scale button:hover::before { background: var(--line-bright); }
+  #step-scale button.passed::before { background: var(--accent-passed); }
+  #step-scale button[aria-current]::before { background: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; animation: none !important; }
+  }
+  @media (max-width: 900px) {
+    html, body { height: auto; min-height: 100vh; width: 100%; overflow-x: hidden; overflow-y: auto; }
+    header .links { margin-left: 0; }
+    main { flex-direction: column; flex: none; }
+    #graph-wrap { flex: none; width: 100%; height: clamp(260px, 48vh, 460px); }
+    #panel-edge { display: none; }
+    aside { width: 100% !important; border-top: 1px solid var(--line); }
+    #story, #card { max-height: none; }
+    #dock { position: sticky; bottom: 0; flex-wrap: wrap; }
+    #step-scale { order: 1; flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1></h1>
+  <span class="sub"></span>
+  <nav class="links" aria-label="Links to GitLab"></nav>
+  <button id="theme-button"></button>
+</header>
+<section id="task-check" aria-label="Comparison with the task"></section>
+
+<main>
+  <div id="graph-wrap">
+    <svg id="graph-svg" preserveAspectRatio="xMidYMid meet" aria-label="Graph of the changed files"></svg>
+  </div>
+  <div id="panel-edge" role="separator" aria-orientation="vertical" aria-label="Width of the panel" tabindex="0"
+       title="Drag to change the width of the panel. A double click restores the usual one."></div>
+  <aside>
+    <section id="story" aria-label="Story in steps" aria-live="polite">
+      <div id="step-number"></div>
+      <h2 id="step-title"></h2>
+      <div id="step-text"></div>
+    </section>
+    <section id="card" aria-label="Card of the file"></section>
+  </aside>
+</main>
+
+<nav id="dock" aria-label="Steps and zoom">
+  <div class="camera-controls">
+    <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+    <button id="zoom-reset" title="Show the whole graph">Whole graph</button>
+    <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+  </div>
+  <button id="previous-button" title="Previous step (←)">← Back</button>
+  <div id="step-scale"></div>
+  <button id="next-button" title="Next step (→)">Next →</button>
+</nav>
+
+<script type="application/json" id="page-data">__PAGE_DATA__</script>
+<script>
+(() => {
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  const STATUS_NAMES = {
+    added: "added", deleted: "deleted", renamed: "renamed", modified: "modified", unchanged: "not changed",
+  };
+  const REASONS_WITHOUT_TEXT = {
+    lock: "A lock file: only the numbers are shown.",
+    binary: "A binary file: there is no text to compare.",
+    secret: "An .env file: its content is not shown.",
+    name: "The name of the file is not in UTF-8: its content is not shown.",
+  };
+  const LINK_NAMES = { mergeRequest: "MR", commit: "Commit", task: "Task" };
+  const THEME_KEY = "mr-map-review.theme";
+  const THEME_BUTTONS = { dark: "☀ Light theme", light: "☾ Dark theme" };
+  const PANEL_WIDTH_KEY = "mr-map-review.panel-width";
+  const DEFAULT_PANEL_WIDTH = 460;
+  const MIN_PANEL_WIDTH = 320;
+  const MIN_GRAPH_WIDTH = 360;
+  const PANEL_WIDTH_STEP = 40;
+  const LABEL_POSITIONS = [0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88];
+
+  const page = JSON.parse(document.getElementById("page-data").textContent);
+  const select = (selector) => document.querySelector(selector);
+  const svg = select("#graph-svg");
+  const card = select("#card");
+  const layerById = Object.fromEntries(page.layers.map((layer) => [layer.id, layer]));
+  const nodeById = Object.fromEntries(page.nodes.map((node) => [node.id, node]));
+  const nodeElements = {};
+  const edgeElements = {};
+
+  const top = Math.min(...page.nodes.map((node) => node.y)) - 36;
+  const bottom = Math.max(...page.nodes.map((node) => node.y + node.h)) + 24;
+  const FULL_VIEW = { x: 0, y: top, w: 1200, h: bottom - top };
+  let view = { ...FULL_VIEW };
+  let viewAnimation = null;
+  let stepIndex = 0;
+  let selectedNodeId = null;
+  let selectedEdgeId = null;
+  let wasDragged = false;
+
+  function escapeHtml(text) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(text ?? "").replace(/[&<>"']/g, (character) => entities[character]);
+  }
+
+  function formatText(text) {
+    // Code gives its place to a mark until the end: asterisks inside it are not bold text.
+    const codes = [];
+    return escapeHtml(text)
+      .replace(/`([^`]+)`/g, (_, code) => `\u0000${codes.push(code) - 1}\u0000`)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codes[index]}</code>`);
+  }
+
+  function formatPath(path) {
+    return escapeHtml(path).replaceAll("/", "/<wbr>");
+  }
+
+  function formatLink(url, text) {
+    if (!/^https?:\/\//.test(url)) return formatPath(text);
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${formatPath(text)} ↗</a>`;
+  }
+
+  function addSvgElement(tag, attributes, parent) {
+    const element = document.createElementNS(SVG_NAMESPACE, tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    parent.appendChild(element);
+    return element;
+  }
+
+  function setView(next) {
+    view = { ...next };
+    svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].map((side) => side.toFixed(1)).join(" "));
+  }
+
+  function stopViewAnimation() {
+    if (viewAnimation) cancelAnimationFrame(viewAnimation);
+    viewAnimation = null;
+  }
+
+  function animateView(target) {
+    stopViewAnimation();
+    const start = { ...view };
+    const startTime = performance.now();
+    const drawFrame = (now) => {
+      const progress = Math.min(1, (now - startTime) / 400);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const mix = (side) => start[side] + (target[side] - start[side]) * eased;
+      setView({ x: mix("x"), y: mix("y"), w: mix("w"), h: mix("h") });
+      viewAnimation = progress < 1 ? requestAnimationFrame(drawFrame) : null;
+    };
+    viewAnimation = requestAnimationFrame(drawFrame);
+  }
+
+  function pickCorridor(row, wantedX, offset) {
+    const isFree = (x) => row.every((node) => x < node.x - 8 || x > node.x + node.w + 8);
+    if (isFree(wantedX)) return wantedX;
+    const gaps = row.flatMap((node) => [node.x - 11, node.x + node.w + 11]).filter(isFree);
+    const nearest = gaps.reduce((best, x) => (Math.abs(x - wantedX) < Math.abs(best - wantedX) ? x : best));
+    return nearest + offset;
+  }
+
+  function computeEdgePath(source, target, offset) {
+    const sourceX = source.x + source.w / 2;
+    const targetX = target.x + target.w / 2;
+    const sourceY = source.y + source.h / 2;
+    if (Math.abs(source.y - target.y) < 25) {
+      const isRight = targetX > sourceX;
+      const isBlocked = page.nodes.some((node) => node !== source && node !== target
+        && Math.abs(node.y - source.y) < 25
+        && node.x > Math.min(source.x, target.x) && node.x < Math.max(source.x, target.x));
+      if (isBlocked) {
+        const lift = source.y - 22;
+        return `M ${sourceX} ${source.y} C ${sourceX} ${lift}, ${targetX} ${lift}, ${targetX} ${target.y - 2}`;
+      }
+      const startX = isRight ? source.x + source.w : source.x;
+      const endX = isRight ? target.x - 2 : target.x + target.w + 2;
+      return `M ${startX} ${sourceY} L ${endX} ${sourceY}`;
+    }
+    const isDown = target.y > source.y;
+    const shift = (width, offset) => Math.max(-width * 0.26, Math.min(width * 0.26, offset * 0.2));
+    const startX = sourceX + shift(source.w, targetX - sourceX);
+    const endX = targetX + shift(target.w, sourceX - targetX);
+    const startY = isDown ? source.y + source.h : source.y;
+    const endY = isDown ? target.y - 2 : target.y + target.h + 2;
+    const isBetween = (y) => y > Math.min(source.y, target.y) && y < Math.max(source.y, target.y);
+    const rowTops = [...new Set(page.nodes.map((node) => node.y))].filter(isBetween)
+      .sort((left, right) => (isDown ? left - right : right - left));
+    const points = [{ x: startX, y: startY }];
+    for (const rowTop of rowTops) {
+      const row = page.nodes.filter((node) => node.y === rowTop);
+      const share = (rowTop - source.y) / (target.y - source.y);
+      const x = pickCorridor(row, startX + (endX - startX) * share, offset);
+      const sides = [rowTop - 7, rowTop + row[0].h + 7];
+      points.push(...(isDown ? sides : sides.reverse()).map((y) => ({ x, y })));
+    }
+    points.push({ x: endX, y: endY });
+    return points.slice(1).reduce((path, point, index) => {
+      const middleY = (points[index].y + point.y) / 2;
+      return `${path} C ${points[index].x} ${middleY}, ${point.x} ${middleY}, ${point.x} ${point.y}`;
+    }, `M ${startX} ${startY}`);
+  }
+
+  function shortenToWidth(element, width) {
+    while (element.textContent.length > 4 && element.getComputedTextLength() > width) {
+      element.textContent = `${element.textContent.replace(/…$/, "").slice(0, -1)}…`;
+    }
+  }
+
+  function drawMarkers() {
+    const definitions = addSvgElement("defs", {}, svg);
+    const colors = { plain: "--edge-arrow", in: "--accent", out: "--added", selected: "--edge-selected" };
+    for (const [name, color] of Object.entries(colors)) {
+      const marker = addSvgElement("marker", {
+        id: `arrow-${name}`, viewBox: "0 0 10 10", refX: "8.5", refY: "5",
+        markerWidth: "5.5", markerHeight: "5.5", orient: "auto-start-reverse",
+      }, definitions);
+      addSvgElement("path", { d: "M 0 1 L 10 5 L 0 9 z", style: `fill: var(${color})` }, marker);
+    }
+  }
+
+  function drawLayers() {
+    const group = addSvgElement("g", {}, svg);
+    for (const layer of page.layers) {
+      const nodes = page.nodes.filter((node) => node.layer === layer.id);
+      const y = Math.min(...nodes.map((node) => node.y)) - 14;
+      const height = Math.max(...nodes.map((node) => node.y + node.h)) + 14 - y;
+      addSvgElement("rect", {
+        x: 10, y, width: 1180, height, fill: layer.bg, stroke: layer.color, "stroke-opacity": "0.3",
+        class: "layer-band-rect",
+      }, group);
+      const label = addSvgElement("text", {
+        x: 22, y: y + height / 2 + 4, style: `--layer: ${layer.color}`, class: "layer-band-label",
+      }, group);
+      label.textContent = layer.name;
+      shortenToWidth(label, 160);
+      addSvgElement("title", {}, label).textContent = layer.name;
+    }
+  }
+
+  function drawEdges() {
+    const group = addSvgElement("g", {}, svg);
+    for (const [index, edge] of page.edges.entries()) {
+      const d = computeEdgePath(nodeById[edge.from], nodeById[edge.to], ((index % 3) - 1) * 4);
+      const element = addSvgElement("g", { class: "edge-group" }, group);
+      element.dataset.from = edge.from;
+      element.dataset.to = edge.to;
+      addSvgElement("title", {}, element).textContent = edge.label;
+      addSvgElement("path", { d, class: "edge-hit" }, element);
+      const path = addSvgElement("path", { d, class: "edge-path" }, element);
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!wasDragged) selectEdge(edge.id);
+      });
+      edgeElements[edge.id] = { element, path, edge };
+    }
+  }
+
+  function drawNodes() {
+    const group = addSvgElement("g", {}, svg);
+    for (const node of page.nodes) {
+      const element = addSvgElement("g", { class: `node-group${node.isUnchanged ? " unchanged" : ""}` }, group);
+      element.dataset.id = node.id;
+      addSvgElement("title", {}, element).textContent = `${node.label}\n${node.sub}`;
+      addSvgElement("rect", { x: node.x, y: node.y, width: node.w, height: node.h, class: "node-rect" }, element);
+      addSvgElement("rect", {
+        x: node.x + 4, y: node.y + 7, width: 3.5, height: node.h - 14, rx: 2, fill: layerById[node.layer].color,
+      }, element);
+      const title = addSvgElement("text", { x: node.x + 14, y: node.y + 24, class: "node-title" }, element);
+      title.textContent = node.label;
+      const subtitle = addSvgElement("text", { x: node.x + 14, y: node.y + 43, class: "node-sub" }, element);
+      subtitle.textContent = node.sub;
+      let countsWidth = 0;
+      if (!node.isUnchanged) {
+        const counts = addSvgElement("text", {
+          x: node.x + node.w - 8, y: node.y + 23, "text-anchor": "end", class: "node-counts",
+        }, element);
+        addSvgElement("tspan", { class: "plus" }, counts).textContent = `+${node.added}`;
+        addSvgElement("tspan", { class: "minus" }, counts).textContent = ` −${node.deleted}`;
+        countsWidth = counts.getComputedTextLength() + 10;
+      }
+      shortenToWidth(title, node.w - 24 - countsWidth);
+      shortenToWidth(subtitle, node.w - 24);
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!wasDragged) selectNode(node.id);
+      });
+      nodeElements[node.id] = element;
+    }
+  }
+
+  function isOverBox(box, other) {
+    return box.x < other.x + other.width && box.x + box.width > other.x
+      && box.y < other.y + other.height && box.y + box.height > other.y;
+  }
+
+  function drawEdgeLabels(edgeIds) {
+    select("#edge-labels")?.remove();
+    const group = addSvgElement("g", { id: "edge-labels" }, svg);
+    const occupied = page.nodes.map((node) => ({ x: node.x, y: node.y, width: node.w, height: node.h }));
+    for (const id of edgeIds) {
+      const { path, edge } = edgeElements[id];
+      const label = addSvgElement("text", { class: "edge-label" }, group);
+      label.textContent = edge.label;
+      const box = LABEL_POSITIONS.map((position) => {
+        const point = path.getPointAtLength(path.getTotalLength() * position);
+        label.setAttribute("x", point.x);
+        label.setAttribute("y", point.y + 3.5);
+        return label.getBBox();
+      }).find((candidate) => !occupied.some((other) => isOverBox(candidate, other)));
+      if (!box) {
+        label.remove();
+        continue;
+      }
+      label.setAttribute("x", box.x + box.width / 2);
+      label.setAttribute("y", box.y + box.height * 0.78);
+      occupied.push({ x: box.x, y: box.y, width: box.width, height: box.height });
+    }
+  }
+
+  function markEdge(id, className, arrow) {
+    const { path } = edgeElements[id];
+    path.classList.add(className);
+    path.setAttribute("marker-end", `url(#arrow-${arrow})`);
+  }
+
+  function clearHighlights() {
+    for (const element of Object.values(nodeElements)) {
+      element.classList.remove("selected", "shown", "neighbor-in", "neighbor-out", "dimmed");
+    }
+    for (const { element, path } of Object.values(edgeElements)) {
+      element.classList.remove("dimmed");
+      path.classList.remove("flow-step", "flow-in", "flow-out", "selected-edge");
+      path.setAttribute("marker-end", "url(#arrow-plain)");
+    }
+  }
+
+  function dimOthers(nodeIds, edgeIds) {
+    for (const [id, element] of Object.entries(nodeElements)) {
+      if (!nodeIds.includes(id)) element.classList.add("dimmed");
+    }
+    for (const [id, { element }] of Object.entries(edgeElements)) {
+      if (!edgeIds.includes(id)) element.classList.add("dimmed");
+    }
+    drawEdgeLabels(edgeIds);
+  }
+
+  function highlightNode(id) {
+    const edges = page.edges.filter((edge) => edge.from === id || edge.to === id);
+    nodeElements[id].classList.add("selected", "shown");
+    for (const edge of edges) {
+      const isOut = edge.from === id;
+      markEdge(edge.id, isOut ? "flow-out" : "flow-in", isOut ? "out" : "in");
+      nodeElements[isOut ? edge.to : edge.from].classList.add(isOut ? "neighbor-out" : "neighbor-in");
+    }
+    dimOthers([id, ...edges.flatMap((edge) => [edge.from, edge.to])], edges.map((edge) => edge.id));
+  }
+
+  function highlightEdge(id) {
+    const { edge } = edgeElements[id];
+    for (const nodeId of [edge.from, edge.to]) nodeElements[nodeId].classList.add("selected");
+    markEdge(id, "selected-edge", "selected");
+    dimOthers([edge.from, edge.to], [id]);
+  }
+
+  function highlightStep(step) {
+    for (const id of step.activeNodes) nodeElements[id].classList.add("selected");
+    nodeElements[step.activeNodes[0]].classList.add("shown");
+    for (const id of step.activeEdges) markEdge(id, "flow-step", "in");
+    dimOthers(step.activeNodes, step.activeEdges);
+  }
+
+  function formatCounts(file) {
+    return `<span class="count-added">+${file.added}</span><span class="count-deleted">−${file.deleted}</span>`;
+  }
+
+  function formatCode(code, marks) {
+    // The marks count characters. slice() of a string counts UTF-16 units, and an emoji is two of them.
+    const characters = Array.from(code);
+    const cut = (start, end) => escapeHtml(characters.slice(start, end).join(""));
+    let html = "";
+    let end = 0;
+    for (let index = 0; index < marks.length; index += 3) {
+      const [start, length, kind] = marks.slice(index, index + 3);
+      html += `${cut(end, start)}<span class="mark-${page.markKinds[kind]}">${cut(start, start + length)}</span>`;
+      end = start + length;
+    }
+    return html + cut(end);
+  }
+
+  function formatDiffLine(line, marks) {
+    const kinds = { "@": "hunk", "+": "added", "-": "deleted" };
+    const kind = kinds[line[0]] ?? "context";
+    if (kind === "hunk") return `<span class="hunk">${escapeHtml(line)}</span>`;
+    return `<span class="${kind}"><span class="sign">${escapeHtml(line.slice(0, 1))}</span>${formatCode(line.slice(1), marks)}</span>`;
+  }
+
+  function formatDiff(file) {
+    if (file.withoutText) return `<p class="card-note">${REASONS_WITHOUT_TEXT[file.withoutText]}</p>`;
+    if (!file.diff) return '<p class="card-note">The text of the file did not change.</p>';
+    const lines = file.diff.split("\n").map((line, index) => formatDiffLine(line, file.marks[index] ?? []));
+    if (file.hiddenLines) lines.push(`<span class="hidden-lines">… hidden lines of the diff: ${file.hiddenLines}</span>`);
+    return `<pre>${lines.join("")}</pre>`;
+  }
+
+  function formatExcerpt({ from, to, text, marks }) {
+    const lines = text.split("\n").map((line, index) => `<span>${formatCode(line, marks[index])}</span>`);
+    return `<p class="card-note">Lines ${from}–${to}</p><pre>${lines.join("")}</pre>`;
+  }
+
+  function formatRename(file) {
+    return file.oldPath ? `<p class="card-note">Former path: ${formatPath(file.oldPath)}</p>` : "";
+  }
+
+  function formatFileEntry(file) {
+    return `<details class="file-entry">
+      <summary><span class="path">${formatPath(file.path)}</span><span class="counts">${formatCounts(file)}</span></summary>
+      <div class="file-body">
+        <div class="counts"><span class="pill">${STATUS_NAMES[file.status]}</span>${file.url ? formatLink(file.url, "In GitLab") : ""}</div>
+        ${formatRename(file)}${formatDiff(file)}
+      </div>
+    </details>`;
+  }
+
+  function showNodeCard(node) {
+    const [file] = node.files;
+    const role = `<div class="card-text">${formatText(node.role)}</div>`;
+    if (node.isGroup) {
+      card.innerHTML = `<div class="card-title">${escapeHtml(node.label)}</div>
+        <div class="counts"><span class="pill">${formatFileCount(node.files.length)}</span>${formatCounts(node)}</div>
+        ${role}${node.files.map(formatFileEntry).join("")}`;
+    } else {
+      const counts = node.isUnchanged ? "" : formatCounts(file);
+      const excerpt = node.excerpt ? formatExcerpt(node.excerpt) : "";
+      card.innerHTML = `<div class="card-title">${formatLink(file.url, file.path)}</div>
+        <div class="counts"><span class="pill ${file.status}">${STATUS_NAMES[file.status]}</span>${counts}</div>
+        ${formatRename(file)}${role}${node.isUnchanged ? excerpt : formatDiff(file)}`;
+    }
+    card.scrollTop = 0;
+  }
+
+  function showEdgeCard(edge) {
+    card.innerHTML = `
+      <div class="card-title">${escapeHtml(nodeById[edge.from].label)} → ${escapeHtml(nodeById[edge.to].label)}</div>
+      <div class="counts"><span class="pill">${escapeHtml(edge.label)}</span></div>
+      <div class="card-text">${formatText(edge.detail)}</div>`;
+    card.scrollTop = 0;
+  }
+
+  function refreshSelection() {
+    const step = page.walkthrough[stepIndex];
+    clearHighlights();
+    if (selectedEdgeId) {
+      highlightEdge(selectedEdgeId);
+      showEdgeCard(edgeElements[selectedEdgeId].edge);
+    } else if (selectedNodeId) {
+      highlightNode(selectedNodeId);
+      showNodeCard(nodeById[selectedNodeId]);
+    } else {
+      highlightStep(step);
+      showNodeCard(nodeById[step.activeNodes[0]]);
+    }
+  }
+
+  function selectNode(id) {
+    selectedNodeId = id;
+    selectedEdgeId = null;
+    refreshSelection();
+  }
+
+  function selectEdge(id) {
+    selectedNodeId = null;
+    selectedEdgeId = id;
+    refreshSelection();
+  }
+
+  function clearSelection() {
+    if (!selectedNodeId && !selectedEdgeId) return;
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    refreshSelection();
+  }
+
+  function closeMismatchesOrSelection() {
+    const mismatches = select("#task-check details[open]");
+    if (mismatches) mismatches.open = false;
+    else clearSelection();
+  }
+
+  function showStep(index) {
+    const lastIndex = page.walkthrough.length - 1;
+    stepIndex = Math.max(0, Math.min(lastIndex, index));
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    const step = page.walkthrough[stepIndex];
+    select("#step-number").textContent = `Step ${stepIndex + 1} of ${lastIndex + 1}`;
+    select("#step-title").innerHTML = formatText(step.title);
+    select("#step-text").innerHTML = formatText(step.text);
+    select("#story").scrollTop = 0;
+    select("#previous-button").disabled = stepIndex === 0;
+    select("#next-button").disabled = stepIndex === lastIndex;
+    [...select("#step-scale").children].forEach((mark, markIndex) => {
+      mark.classList.toggle("passed", markIndex < stepIndex);
+      if (markIndex === stepIndex) mark.setAttribute("aria-current", "step");
+      else mark.removeAttribute("aria-current");
+    });
+    refreshSelection();
+    animateView(FULL_VIEW);
+  }
+
+  function buildStepScale() {
+    page.walkthrough.forEach((step, index) => {
+      const mark = document.createElement("button");
+      mark.title = `${index + 1}. ${step.title.replace(/[`*]/g, "")}`;
+      mark.setAttribute("aria-label", `Step ${mark.title}`);
+      mark.addEventListener("click", () => showStep(index));
+      select("#step-scale").appendChild(mark);
+    });
+  }
+
+  function formatFileCount(count) {
+    return count === 1 ? "1 file" : `${count} files`;
+  }
+
+  function formatSummary({ project, fileCount, added, deleted, base, head }) {
+    const commits = base ? `${base} → ${head}` : `first commit ${head}`;
+    return `${project} · ${formatFileCount(fileCount)}, +${added} −${deleted} · ${commits}`;
+  }
+
+  function fillHeader() {
+    const title = `${LINK_NAMES[page.subject.kind]} ${page.subject.name}: ${page.title}`;
+    select("header h1").innerHTML = formatText(title);
+    document.title = select("header h1").textContent;
+    select("header .sub").textContent = formatSummary(page.summary);
+    for (const { kind, name, url, title } of page.links) {
+      const link = document.createElement("a");
+      link.className = "link-button";
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.title = title;
+      link.textContent = `${LINK_NAMES[kind]} ${name} ↗`;
+      select("header .links").appendChild(link);
+    }
+  }
+
+  function fillTaskCheck() {
+    const { read, unread, mismatches, isMergeRequestUnread } = page.taskCheck;
+    const section = select("#task-check");
+    const unreadNote = (isMergeRequestUnread ? "The merge request of this commit could not be read. " : "")
+      + (unread.length ? `Could not read the task: ${unread.join(", ")}. ` : "");
+    const compared = read.length ? `${read.length === 1 ? "task" : "tasks"} ${read.join(", ")}` : "the description";
+    if (mismatches.length) {
+      section.classList.add("has-mismatches");
+      const rows = mismatches.map(({ text, place, url }) => `<li>${formatText(text)} ${formatLink(url, place)}</li>`);
+      section.innerHTML = `<details><summary>Mismatches with ${escapeHtml(compared)}: ${mismatches.length}</summary>
+        <ul class="mismatches">${rows.join("")}</ul></details>${escapeHtml(unreadNote)}`;
+    } else if (read.length) {
+      section.textContent = `${unreadNote}No mismatches with ${compared} found.`;
+    } else {
+      section.textContent = unreadNote || "Neither the description nor the commits name a task: there is nothing to compare with.";
+    }
+  }
+
+  function zoomBy(factor, clientX, clientY) {
+    stopViewAnimation();
+    const frame = svg.getBoundingClientRect();
+    const shareX = clientX === undefined ? 0.5 : (clientX - frame.left) / frame.width;
+    const shareY = clientY === undefined ? 0.5 : (clientY - frame.top) / frame.height;
+    const width = Math.min(FULL_VIEW.w * 1.4, Math.max(FULL_VIEW.w * 0.3, view.w * factor));
+    const height = width * (FULL_VIEW.h / FULL_VIEW.w);
+    setView({ x: view.x + (view.w - width) * shareX, y: view.y + (view.h - height) * shareY, w: width, h: height });
+  }
+
+  function enableGraphMovement() {
+    let dragStart = null;
+    svg.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      stopViewAnimation();
+      wasDragged = false;
+      dragStart = { x: event.clientX, y: event.clientY, view: { ...view } };
+      svg.classList.add("panning");
+    });
+    window.addEventListener("mousemove", (event) => {
+      if (!dragStart) return;
+      const moveX = event.clientX - dragStart.x;
+      const moveY = event.clientY - dragStart.y;
+      if (Math.hypot(moveX, moveY) > 4) wasDragged = true;
+      const frame = svg.getBoundingClientRect();
+      const scale = Math.max(dragStart.view.w / frame.width, dragStart.view.h / frame.height);
+      setView({ ...dragStart.view, x: dragStart.view.x - moveX * scale, y: dragStart.view.y - moveY * scale });
+    });
+    window.addEventListener("mouseup", () => {
+      dragStart = null;
+      svg.classList.remove("panning");
+    });
+    svg.addEventListener("click", () => {
+      if (!wasDragged) clearSelection();
+    });
+    svg.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      zoomBy(event.deltaY > 0 ? 1.09 : 0.91, event.clientX, event.clientY);
+    }, { passive: false });
+    select("#zoom-in").addEventListener("click", () => zoomBy(0.84));
+    select("#zoom-out").addEventListener("click", () => zoomBy(1.19));
+    select("#zoom-reset").addEventListener("click", () => animateView(FULL_VIEW));
+  }
+
+  function readSetting(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function saveSetting(key, setting) {
+    try {
+      localStorage.setItem(key, setting);
+    } catch {
+      return;
+    }
+  }
+
+  function showTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    select("#theme-button").textContent = THEME_BUTTONS[theme];
+  }
+
+  function enableThemes() {
+    showTheme(readSetting(THEME_KEY) === "dark" ? "dark" : "light");
+    select("#theme-button").addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      showTheme(theme);
+      saveSetting(THEME_KEY, theme);
+    });
+  }
+
+  function enablePanelResizing() {
+    const edge = select("#panel-edge");
+    const panel = select("aside");
+    let wantedWidth = Number(readSetting(PANEL_WIDTH_KEY)) || DEFAULT_PANEL_WIDTH;
+    const applyWidth = () => {
+      const widest = Math.max(MIN_PANEL_WIDTH, window.innerWidth - MIN_GRAPH_WIDTH);
+      const width = Math.round(Math.max(MIN_PANEL_WIDTH, Math.min(widest, wantedWidth)));
+      panel.style.width = `${width}px`;
+      edge.setAttribute("aria-valuemin", MIN_PANEL_WIDTH);
+      edge.setAttribute("aria-valuemax", widest);
+      edge.setAttribute("aria-valuenow", width);
+      return width;
+    };
+    const setWidth = (width) => {
+      wantedWidth = width;
+      wantedWidth = applyWidth();
+      saveSetting(PANEL_WIDTH_KEY, String(wantedWidth));
+    };
+    const finishDrag = () => {
+      edge.classList.remove("dragged");
+      document.body.classList.remove("resizing");
+    };
+    edge.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      edge.setPointerCapture(event.pointerId);
+      edge.classList.add("dragged");
+      document.body.classList.add("resizing");
+    });
+    edge.addEventListener("pointermove", (event) => {
+      if (edge.classList.contains("dragged")) setWidth(window.innerWidth - event.clientX - edge.offsetWidth / 2);
+    });
+    edge.addEventListener("pointerup", finishDrag);
+    edge.addEventListener("pointercancel", finishDrag);
+    edge.addEventListener("dblclick", () => setWidth(DEFAULT_PANEL_WIDTH));
+    edge.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.stopPropagation();
+      setWidth(wantedWidth + (event.key === "ArrowLeft" ? PANEL_WIDTH_STEP : -PANEL_WIDTH_STEP));
+    });
+    window.addEventListener("resize", applyWidth);
+    applyWidth();
+  }
+
+  function enableKeyboard() {
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "ArrowRight" && stepIndex < page.walkthrough.length - 1) showStep(stepIndex + 1);
+      else if (event.key === "ArrowLeft" && stepIndex > 0) showStep(stepIndex - 1);
+      else if (event.key === "Escape") closeMismatchesOrSelection();
+    });
+  }
+
+  enableThemes();
+  fillHeader();
+  fillTaskCheck();
+  setView(FULL_VIEW);
+  drawMarkers();
+  drawLayers();
+  drawEdges();
+  drawNodes();
+  buildStepScale();
+  enablePanelResizing();
+  enableGraphMovement();
+  enableKeyboard();
+  select("#previous-button").addEventListener("click", () => showStep(stepIndex - 1));
+  select("#next-button").addEventListener("click", () => showStep(stepIndex + 1));
+  showStep(0);
+})();
+</script>
+</body>
+</html>

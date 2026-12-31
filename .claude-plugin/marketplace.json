@@ -19,6 +19,11 @@
       "name": "docs-keeper",
       "source": "./plugins/docs-keeper",
       "description": "Keeps a repository's documentation true. After a code change it finds every document the change touched, fixes what became false with the smallest edit, and reports what it left alone."
+    },
+    {
+      "name": "dev-engineering-with-ai",
+      "source": "./plugins/dev-engineering-with-ai",
+      "description": "Skills for everyday development work. mr-map-review turns a GitLab merge request or commit into a local page: a graph of the changed files, a card with the diff of each file, and a step-by-step story of what changed and why."
     }
   ],
   "renames": {

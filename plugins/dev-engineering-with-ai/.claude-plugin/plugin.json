@@ -1,0 +1,11 @@
+{
+  "name": "dev-engineering-with-ai",
+  "displayName": "Dev Engineering with AI",
+  "version": "0.1.0",
+  "description": "Skills for everyday development work. mr-map-review turns a GitLab merge request or commit into a local page: a graph of the changed files, a card with the diff of each file, and a step-by-step story of what changed and why.",
+  "author": {
+    "name": "Illia Troshchynskyi"
+  },
+  "license": "MIT",
+  "keywords": ["merge-request", "gitlab", "diff", "visualization", "walkthrough", "development"]
+}

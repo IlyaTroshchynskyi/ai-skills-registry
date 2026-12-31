@@ -8,7 +8,7 @@ A Claude Code plugin marketplace (`troshchynskyi-plugins`, defined in `.claude-p
 plus `rules/`, rule files that people copy into their own projects' `.claude/rules/`. This repository
 does not load `rules/` itself (it has no `.claude/`): they are a deliverable, like the plugins.
 
-There are three plugins:
+There are four plugins:
 
 - `plugins/audit/`: skill `harness-audit`, run as `/audit:harness-audit [areas]`, and skill
   `assess-repo`, run as `/audit:assess-repo <path>`.
@@ -16,6 +16,9 @@ There are three plugins:
   <question>`.
 - `plugins/docs-keeper/`: skill `update`, run as `/docs-keeper:update [base ref]`, and started by
   Claude at the end of a task that changed code.
+- `plugins/dev-engineering-with-ai/`: skill `mr-map-review`, run as
+  `/dev-engineering-with-ai:mr-map-review <merge request or commit>`, only by the user. New skills for
+  everyday development go here, not into a plugin per language.
 
 Installing a plugin copies only its folder, so a plugin must be self-contained, license files included.
 
@@ -37,16 +40,16 @@ python3 -B -m pytest tests -p no:cacheprovider
 claude plugin validate . --strict
 ```
 
-From `plugins/docs-keeper/`:
+From `plugins/docs-keeper/` and `plugins/dev-engineering-with-ai/`:
 
 ```bash
 python3 -B -m pytest tests -p no:cacheprovider
 claude plugin validate . --strict
 ```
 
-`claude plugin validate ../.. --strict` validates the marketplace at the repository root. Python
-3.10+, no dependencies besides pytest. `-B` and `-p no:cacheprovider` keep caches out of the plugin
-folders, which ship as is.
+`claude plugin validate ../.. --strict` validates the marketplace at the repository root. Python 3.10+,
+no dependencies besides pytest. The page test of `mr-map-review` runs only where Chrome is installed.
+`-B` and `-p no:cacheprovider` keep caches out of the plugin folders, which ship as is.
 
 Release: bump `version` in the plugin's `.claude-plugin/plugin.json`; installed copies update only when
 it changes.
@@ -163,6 +166,31 @@ skills, Claude may start it without the user, so its `description` carries the t
 - `evals/` is a `claude plugin eval` suite for the skill; `evals/README.md` says how to run it and
   what each case checks.
 
+## How the mr-map-review skill is built
+
+`plugins/dev-engineering-with-ai/skills/mr-map-review/` turns a GitLab merge request or commit into one
+HTML file in `~/walkthroughs/`. Everything that can be exact comes from scripts; the agent writes only
+`source/map.json`: layers, roles, links, steps and where the merge request and its task disagree.
+
+- `scripts/collect_change.py` reads GitLab through `glab api --method GET` and the change through git,
+  and writes `source/changes.json`, `brief.md` and `full.diff`. Call git only through `run_git`, which sets
+  `GIT_SETTINGS`, and pass diffs `DIFF_OPTIONS`: the user's git settings and `[id]` in a path change the
+  output otherwise.
+- `scripts/build_page.py` checks the map (`page/checks.py`), adds diffs, numbers, links and excerpts
+  (`page/content.py`), computes coordinates (`page/layout.py`) and fills `assets/index.tmpl`. A changed
+  file that is not on the graph stops the build.
+- The page has no external files, and its content security policy forbids network requests.
+  `tests/page_probe.js` presses its keys and drags its panel in Chrome.
+- Every colour of the page is in the two palettes at the top of the template, light and dark. A test
+  compares their names and the contrast of text.
+- `page/highlight.py` marks the syntax while the page is built, because it can read whole files: a hunk may
+  start inside a comment. A new language is a `Language` and its extensions there. Keep its patterns from
+  scanning a long text again and again: a test feeds them strange files.
+- The interface of the page is in English, every word of it in `assets/index.tmpl`. The texts of the story
+  are in the user's language, so nothing in the scripts may expect one language.
+- The template and two scripts are derived from Google's `repo-walkthrough` 1.0.0: keep their copyright
+  headers and `THIRD_PARTY_NOTICES.md`.
+
 ## Tests are a contract on the prose
 
 `plugins/audit/tests/test_skill_content.py` asserts that exact phrases appear inside specific
@@ -203,8 +231,8 @@ Markdown prose wraps at 105 columns; tables and frontmatter do not wrap.
 - Plugin: `plugins/<name>/` with its own `.claude-plugin/plugin.json` and license files, listed in
   `.claude-plugin/marketplace.json` and the root README, with no `marketplace.json` of its own. A test in
   the audit plugin fails when a folder in `plugins/` is missing from the marketplace. Give the plugin its
-  own `tests/test_package.py` for its manifests, language and privacy, as decision-debate and docs-keeper
-  do: the `PRIVATE` regex is copied in each, so change all copies together. A new name for a plugin needs
+  own `tests/test_package.py` for its manifests, language and privacy, as the other plugins do: the
+  `PRIVATE` regex is copied in each, so change all copies together. A new name for a plugin needs
   an entry under `renames` in `marketplace.json`, which moves installed copies. Old entries stay there.
 - Rule: a file in `rules/` plus a row in the root README table. Language rules (`naming-python.md`,
   `naming-js.md`) use `paths:` frontmatter and extend `naming.md`.

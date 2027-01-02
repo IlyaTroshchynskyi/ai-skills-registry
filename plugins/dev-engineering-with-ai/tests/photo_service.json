@@ -1,0 +1,1391 @@
+{
+ "language": "en",
+ "title": "Photo service",
+ "words": {
+  "value": "Value",
+  "formula": "How it is computed",
+  "result": "Result",
+  "source": "Source",
+  "assumption": "assumption",
+  "answer": "answer",
+  "choice": "our choice",
+  "check": "How to check",
+  "breaks": "Breaks a goal when",
+  "ceil": "rounded up",
+  "floor": "rounded down",
+  "round": "rounded",
+  "effect": "If it is 20% higher",
+  "no_effect": "the key numbers stay the same",
+  "estimates_title": "Estimates",
+  "assumptions_title": "Assumptions",
+  "assumptions_intro": "The ones that change the result most come first.",
+  "prices_title": "Prices",
+  "price": "Price",
+  "date": "Date",
+  "generated": "Generated from design.json: change it there and build again.",
+  "goal": "Goal",
+  "actual": "The design gives",
+  "limit": "Promised",
+  "met": "Met",
+  "yes": "yes",
+  "no": "no",
+  "later": "a test will show",
+  "need": "What is needed",
+  "option": "Ready-made option",
+  "decision": "Decision",
+  "why": "Why",
+  "take": "take",
+  "partly": "take partly",
+  "reject": "do not take",
+  "try_first": "try before building",
+  "answers_title": "Answers taken as assumptions",
+  "question": "Question",
+  "part": "Part",
+  "technology": "Technology",
+  "does": "What it does",
+  "origin": "Ready-made or why our own",
+  "ready_made": "ready-made",
+  "person": "Person",
+  "system": "System",
+  "external": "External system"
+ },
+ "answers": [
+  {
+   "question": 1,
+   "topic": "Problem",
+   "answer": "People share photos and watch the feed of those they follow; the traffic bill grows faster than revenue",
+   "source": "user"
+  },
+  {
+   "question": 2,
+   "topic": "Scenarios",
+   "answer": "Watch the feed, open a photo, publish a photo; no video, messages or recommendations",
+   "source": "user"
+  },
+  {
+   "question": 3,
+   "topic": "Given",
+   "answer": "AWS, Frankfurt, PostgreSQL",
+   "source": "user"
+  },
+  {
+   "question": 4,
+   "topic": "Qualities",
+   "answer": "Speed, reliability, cost",
+   "source": "user"
+  },
+  {
+   "question": 5,
+   "topic": "Users",
+   "answer": "50 million a month in a year, 40% of them on one day",
+   "source": "user"
+  },
+  {
+   "question": 6,
+   "topic": "Use",
+   "answer": "50 reads, 5 writes and 20 photos a day",
+   "source": "user"
+  },
+  {
+   "question": 7,
+   "topic": "Downtime and loss",
+   "answer": "2 minutes without a zone, a day without a region; 5 minutes of data",
+   "source": "user"
+  },
+  {
+   "question": 8,
+   "topic": "Invariants",
+   "answer": "One like by one person, unique names, closed accounts stay closed",
+   "source": "user"
+  },
+  {
+   "question": 9,
+   "topic": "Access",
+   "answer": "Authors change only their posts",
+   "source": "user"
+  },
+  {
+   "question": 10,
+   "topic": "Personal data",
+   "answer": "Email, name, photos, place; the EU; gone in 28 days",
+   "source": "user"
+  },
+  {
+   "question": 11,
+   "topic": "Budget",
+   "answer": "$300,000 a month",
+   "source": "user"
+  },
+  {
+   "question": 12,
+   "topic": "Team",
+   "answer": "Two teams that know PostgreSQL",
+   "source": "user"
+  }
+ ],
+ "sections": [
+  {
+   "id": "load",
+   "title": "Load"
+  },
+  {
+   "id": "data",
+   "title": "Data"
+  },
+  {
+   "id": "traffic",
+   "title": "Traffic"
+  },
+  {
+   "id": "compute",
+   "title": "Compute"
+  },
+  {
+   "id": "promises",
+   "title": "Promises"
+  },
+  {
+   "id": "cost",
+   "title": "Monthly cost"
+  }
+ ],
+ "values": {
+  "monthly_users": {
+   "label": "Users a month",
+   "section": "load",
+   "unit": "people",
+   "value": 50000000.0,
+   "source": "answer 5"
+  },
+  "daily_share": {
+   "label": "Share of them who come on one day",
+   "section": "load",
+   "unit": "%",
+   "value": 0.4,
+   "source": "answer 5"
+  },
+  "daily_users": {
+   "label": "Users a day",
+   "section": "load",
+   "unit": "people",
+   "formula": "monthly_users * daily_share"
+  },
+  "reads_per_user": {
+   "label": "Reads by one user a day",
+   "section": "load",
+   "unit": "",
+   "value": 50,
+   "source": "answer 6"
+  },
+  "writes_per_user": {
+   "label": "Writes by one user a day",
+   "section": "load",
+   "unit": "",
+   "value": 5,
+   "source": "answer 6"
+  },
+  "active_days": {
+   "label": "Days a year on which it is used",
+   "section": "load",
+   "unit": "days",
+   "value": 360,
+   "source": "answer 5"
+  },
+  "busy_hour_share": {
+   "label": "Share of a day's requests in the busiest hour",
+   "section": "load",
+   "unit": "%",
+   "value": 0.125,
+   "source": "answer 6"
+  },
+  "average_rps": {
+   "label": "Requests a second, average",
+   "section": "load",
+   "unit": "",
+   "formula": "daily_users * (reads_per_user + writes_per_user) / 86400"
+  },
+  "read_peak": {
+   "label": "Reads a second at the peak",
+   "section": "load",
+   "unit": "",
+   "formula": "daily_users * reads_per_user * busy_hour_share / 3600"
+  },
+  "write_peak": {
+   "label": "Writes a second at the peak",
+   "section": "load",
+   "unit": "",
+   "formula": "daily_users * writes_per_user * busy_hour_share / 3600"
+  },
+  "peak_rps": {
+   "label": "Requests a second at the peak",
+   "section": "load",
+   "unit": "",
+   "formula": "read_peak + write_peak"
+  },
+  "row_kb": {
+   "label": "One stored record with its indexes",
+   "section": "data",
+   "unit": "KB",
+   "value": 1,
+   "source": "answer 6"
+  },
+  "database_gb_year": {
+   "label": "Posts and comments in a year",
+   "section": "data",
+   "unit": "GB",
+   "formula": "daily_users * (posts_per_user + comments_per_user) * 365 * row_kb / 1e6"
+  },
+  "response_kb": {
+   "label": "One response",
+   "section": "traffic",
+   "unit": "KB",
+   "value": 10,
+   "source": "answer 6"
+  },
+  "traffic_gb_month": {
+   "label": "Outgoing traffic in a month",
+   "section": "traffic",
+   "unit": "GB",
+   "formula": "daily_users * reads_per_user * active_days / 12 * response_kb / 1e6"
+  },
+  "cpu_ms": {
+   "label": "Processor time of one request",
+   "section": "compute",
+   "unit": "ms",
+   "value": 10,
+   "source": "assumption",
+   "check": "Load test one instance with real feeds"
+  },
+  "target_load": {
+   "label": "Processor load we plan for",
+   "section": "compute",
+   "unit": "%",
+   "value": 0.6,
+   "source": "choice",
+   "why": "Below the 70% where waiting starts to grow: brendangregg.com/usemethod.html"
+  },
+  "response_ms": {
+   "label": "Time one request spends on the server",
+   "section": "compute",
+   "unit": "ms",
+   "value": 100,
+   "source": "assumption",
+   "check": "Load test one instance"
+  },
+  "requests_in_flight": {
+   "label": "Requests in work at the same time at the peak",
+   "section": "compute",
+   "unit": "",
+   "formula": "peak_rps * response_ms / 1000"
+  },
+  "cores_needed": {
+   "label": "Processor cores at the peak",
+   "section": "compute",
+   "unit": "",
+   "formula": "peak_rps * cpu_ms / 1000 / target_load"
+  },
+  "monthly_cost": {
+   "label": "Everything together",
+   "section": "cost",
+   "unit": "$",
+   "formula": "delivery_cost + api_traffic_cost + machines_cost + photos_cost + photo_backup_cost + check_cost + database_cost + cache_cost + small_cost + reserve_cost"
+  },
+  "budget_limit": {
+   "label": "Budget",
+   "section": "cost",
+   "unit": "$",
+   "value": 300000,
+   "source": "answer 11"
+  },
+  "posts_per_user": {
+   "label": "Posts by one user a day",
+   "section": "load",
+   "unit": "",
+   "value": 0.5,
+   "source": "answer 6"
+  },
+  "comments_per_user": {
+   "label": "Comments by one user a day",
+   "section": "load",
+   "unit": "",
+   "value": 0.9,
+   "source": "answer 6"
+  },
+  "likes_per_user": {
+   "label": "Likes by one user a day",
+   "section": "load",
+   "unit": "",
+   "formula": "writes_per_user - posts_per_user - comments_per_user"
+  },
+  "followers": {
+   "label": "Active followers of an average author",
+   "section": "load",
+   "unit": "people",
+   "value": 80,
+   "source": "assumption",
+   "check": "Count them in the present database"
+  },
+  "fanout_peak": {
+   "label": "Feed entries written a second at the peak",
+   "section": "load",
+   "unit": "",
+   "formula": "daily_users * posts_per_user * busy_hour_share / 3600 * followers"
+  },
+  "likes_gb": {
+   "label": "Likes of the last 90 days",
+   "section": "data",
+   "unit": "GB",
+   "formula": "daily_users * likes_per_user * 90 * row_kb / 1e6"
+  },
+  "database_gb": {
+   "label": "Database at the end of the first year",
+   "section": "data",
+   "unit": "GB",
+   "formula": "database_gb_year + likes_gb"
+  },
+  "original_kb": {
+   "label": "Original photo",
+   "section": "data",
+   "unit": "KB",
+   "value": 500,
+   "source": "answer 6"
+  },
+  "copies_kb": {
+   "label": "Smaller copies of one photo",
+   "section": "data",
+   "unit": "KB",
+   "value": 160,
+   "source": "assumption",
+   "check": "Convert a hundred real photos"
+  },
+  "originals_gb": {
+   "label": "Originals in a year",
+   "section": "data",
+   "unit": "GB",
+   "formula": "daily_users * posts_per_user * 365 * original_kb / 1e6"
+  },
+  "copies_gb": {
+   "label": "Smaller copies in a year",
+   "section": "data",
+   "unit": "GB",
+   "formula": "daily_users * posts_per_user * 365 * copies_kb / 1e6"
+  },
+  "photos_month": {
+   "label": "New photos in a month",
+   "section": "data",
+   "unit": "",
+   "formula": "daily_users * posts_per_user * 30"
+  },
+  "views_per_user": {
+   "label": "Photos one user opens a day",
+   "section": "traffic",
+   "unit": "",
+   "value": 20,
+   "source": "answer 6"
+  },
+  "view_kb": {
+   "label": "One photo on the screen",
+   "section": "traffic",
+   "unit": "KB",
+   "value": 140,
+   "source": "assumption",
+   "check": "Convert a hundred real photos"
+  },
+  "views_month": {
+   "label": "Photo views in a month",
+   "section": "traffic",
+   "unit": "",
+   "formula": "daily_users * views_per_user * 30"
+  },
+  "photo_traffic_gb": {
+   "label": "Photo traffic in a month",
+   "section": "traffic",
+   "unit": "GB",
+   "formula": "views_month * view_kb / 1e6"
+  },
+  "machines_at_peak": {
+   "label": "Machines of 16 cores at the peak",
+   "section": "compute",
+   "unit": "",
+   "formula": "ceil(cores_needed / 16)"
+  },
+  "machines": {
+   "label": "Machines that survive the loss of one zone of three",
+   "section": "compute",
+   "unit": "",
+   "formula": "ceil(machines_at_peak / 2) * 3"
+  },
+  "hot_posts_gb": {
+   "label": "Hot posts and comments in memory",
+   "section": "compute",
+   "unit": "GB",
+   "formula": "daily_users * writes_per_user * 7 * hot_share * 1115 / 1e9"
+  },
+  "hot_share": {
+   "label": "Share of a week's posts that most people read",
+   "section": "compute",
+   "unit": "%",
+   "value": 0.2,
+   "source": "assumption",
+   "check": "Count the reads of each post in the present database"
+  },
+  "feeds_gb": {
+   "label": "Ready feeds in memory",
+   "section": "compute",
+   "unit": "GB",
+   "formula": "daily_users * (500 * 11 + 85) / 1e9"
+  },
+  "node_gb": {
+   "label": "Memory of one cache node that may be used",
+   "section": "compute",
+   "unit": "GB",
+   "value": 42.5,
+   "source": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/redis-memory-management.html"
+  },
+  "cache_nodes": {
+   "label": "Cache nodes with a copy of each",
+   "section": "compute",
+   "unit": "",
+   "formula": "ceil((hot_posts_gb + feeds_gb) * 1.2 / node_gb) * 2"
+  },
+  "feed_available": {
+   "label": "Feed requests that succeed",
+   "section": "promises",
+   "unit": "%",
+   "formula": "balancer_sla * machines_sla * cache_sla * database_sla"
+  },
+  "balancer_sla": {
+   "label": "Balancer, by contract",
+   "section": "promises",
+   "unit": "%",
+   "value": 0.9999,
+   "source": "https://aws.amazon.com/elasticloadbalancing/sla/"
+  },
+  "machines_sla": {
+   "label": "Machines, by contract",
+   "section": "promises",
+   "unit": "%",
+   "value": 0.9999,
+   "source": "https://aws.amazon.com/ecs/sla/"
+  },
+  "cache_sla": {
+   "label": "Cache, by contract",
+   "section": "promises",
+   "unit": "%",
+   "value": 0.9999,
+   "source": "https://aws.amazon.com/elasticache/sla/"
+  },
+  "database_sla": {
+   "label": "Database, by contract",
+   "section": "promises",
+   "unit": "%",
+   "value": 0.9999,
+   "source": "https://aws.amazon.com/rds/aurora/sla/"
+  },
+  "feed_goal": {
+   "label": "Feed requests that have to succeed",
+   "section": "promises",
+   "unit": "%",
+   "value": 0.9995,
+   "source": "answer 7"
+  },
+  "checked_share": {
+   "label": "Share of photos that are checked",
+   "section": "cost",
+   "unit": "%",
+   "value": 0.1,
+   "source": "assumption",
+   "check": "Ask a lawyer whether new authors and complaints are enough"
+  },
+  "reserve": {
+   "label": "Reserve for monitoring, workers and a test environment",
+   "section": "cost",
+   "unit": "%",
+   "value": 0.15,
+   "source": "assumption",
+   "check": "Compare with the first real bill"
+  },
+  "delivery_cost": {
+   "label": "Photo delivery",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(photo_traffic_gb, cdn_traffic) + cost(views_month, cdn_request)"
+  },
+  "api_traffic_cost": {
+   "label": "Traffic of the application",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(traffic_gb_month, internet_traffic)"
+  },
+  "machines_cost": {
+   "label": "Machines",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(machines * 16 * 730, fargate_core) + cost(machines * 64 * 730, fargate_memory)"
+  },
+  "photos_cost": {
+   "label": "Photo storage",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(copies_gb + originals_gb / 365 * 7, photo_storage) + cost(originals_gb / 365 * 358, archive_storage) + cost(photos_month, archive_move) + cost(photos_month * 3, photo_write) + cost(views_month * cdn_misses, photo_read)"
+  },
+  "cdn_misses": {
+   "label": "Share of photo views that the delivery network has to fetch",
+   "section": "cost",
+   "unit": "%",
+   "value": 0.1,
+   "source": "assumption",
+   "check": "Read the share of hits after the first week"
+  },
+  "photo_backup_cost": {
+   "label": "Copies of photos in Ireland",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(originals_gb, archive_storage) + cost(photos_month, archive_move) + cost(photos_month * original_kb / 1e6, region_traffic)"
+  },
+  "check_cost": {
+   "label": "Photo checks",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(photos_month * checked_share, image_check)"
+  },
+  "database_cost": {
+   "label": "Database with proxy and backups",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(3 * 730, database_node) + cost(database_gb, database_storage) + cost(proxy_cores * 730, proxy_core) + cost(database_gb * 2, backup_storage) + cost(100 * 30, region_traffic)"
+  },
+  "proxy_cores": {
+   "label": "Cores of the three databases, which the proxy is paid for",
+   "section": "cost",
+   "unit": "",
+   "value": 96,
+   "source": "choice",
+   "why": "Three machines with 32 cores each"
+  },
+  "sign_in_cost": {
+   "label": "Sign-in with Cognito, not taken",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(monthly_users, sign_in_user)"
+  },
+  "all_photos_check_cost": {
+   "label": "Check of every photo, not taken",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(photos_month, image_check)"
+  },
+  "cache_cost": {
+   "label": "Cache",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(cache_nodes * 730, cache_node)"
+  },
+  "small_cost": {
+   "label": "Queue, image processing, balancer, traffic between zones",
+   "section": "cost",
+   "unit": "$",
+   "formula": "cost(photos_month * 0.5 * 1.769, lambda_time) + cost(photos_month, lambda_call) + cost(photos_month * 15, queue_request) + cost(traffic_gb_month / 730 * 730, balancer_unit) + cost(traffic_gb_month * 2 / 3, region_traffic)"
+  },
+  "reserve_cost": {
+   "label": "Reserve",
+   "section": "cost",
+   "unit": "$",
+   "formula": "(delivery_cost + api_traffic_cost + machines_cost + photos_cost + photo_backup_cost + check_cost + database_cost + cache_cost + small_cost) * reserve"
+  }
+ },
+ "prices": {
+  "cdn_traffic": {
+   "label": "CloudFront traffic price",
+   "unit": "GB",
+   "currency": "$",
+   "tiers": [
+    [
+     10000,
+     0.085
+    ],
+    [
+     50000,
+     0.08
+    ],
+    [
+     150000,
+     0.06
+    ],
+    [
+     500000,
+     0.04
+    ],
+    [
+     1024000,
+     0.03
+    ],
+    [
+     5024000,
+     0.025
+    ],
+    [
+     null,
+     0.02
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.csv",
+   "date": "2026-12-18"
+  },
+  "cdn_request": {
+   "label": "CloudFront request price",
+   "unit": "request",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     1.2e-06
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/current/index.csv",
+   "date": "2026-12-18"
+  },
+  "internet_traffic": {
+   "label": "AWS outgoing traffic price",
+   "unit": "GB",
+   "currency": "$",
+   "tiers": [
+    [
+     10000,
+     0.09
+    ],
+    [
+     50000,
+     0.085
+    ],
+    [
+     150000,
+     0.07
+    ],
+    [
+     null,
+     0.05
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "fargate_core": {
+   "label": "Fargate core hour",
+   "unit": "hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.03725
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "fargate_memory": {
+   "label": "Fargate GB hour",
+   "unit": "GB-hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.00409
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "cache_node": {
+   "label": "cache.r7g.2xlarge hour",
+   "unit": "hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.84
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "database_node": {
+   "label": "db.r8g.8xlarge hour",
+   "unit": "hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     6.928
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "database_storage": {
+   "label": "Aurora storage price",
+   "unit": "GB-month",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.268
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "proxy_core": {
+   "label": "RDS Proxy core hour",
+   "unit": "hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.018
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "backup_storage": {
+   "label": "Aurora backup price",
+   "unit": "GB-month",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.023
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "photo_storage": {
+   "label": "S3 Standard price",
+   "unit": "GB-month",
+   "currency": "$",
+   "tiers": [
+    [
+     50000,
+     0.0245
+    ],
+    [
+     500000,
+     0.0235
+    ],
+    [
+     null,
+     0.0225
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "archive_storage": {
+   "label": "S3 Glacier Instant Retrieval price",
+   "unit": "GB-month",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.005
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "archive_move": {
+   "label": "S3 move to the archive",
+   "unit": "object",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     2e-05
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "photo_write": {
+   "label": "S3 write price",
+   "unit": "request",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     5.4e-06
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "photo_read": {
+   "label": "S3 read price",
+   "unit": "request",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     4.3e-07
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "region_traffic": {
+   "label": "Traffic to another region",
+   "unit": "GB",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.02
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "lambda_time": {
+   "label": "Lambda GB second",
+   "unit": "GB-second",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     1.33334e-05
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "lambda_call": {
+   "label": "Lambda call",
+   "unit": "call",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     2e-07
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "queue_request": {
+   "label": "SQS request price",
+   "unit": "request",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     4e-07
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "balancer_unit": {
+   "label": "ALB capacity unit hour",
+   "unit": "hour",
+   "currency": "$",
+   "tiers": [
+    [
+     null,
+     0.008
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "image_check": {
+   "label": "Rekognition image price",
+   "unit": "image",
+   "currency": "$",
+   "tiers": [
+    [
+     1000000.0,
+     0.0012
+    ],
+    [
+     5000000.0,
+     0.00096
+    ],
+    [
+     35000000.0,
+     0.00072
+    ],
+    [
+     null,
+     0.0003
+    ]
+   ],
+   "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRekognition/current/eu-central-1/index.csv",
+   "date": "2026-12-18"
+  },
+  "sign_in_user": {
+   "label": "Cognito price of an active person",
+   "unit": "person",
+   "currency": "$",
+   "tiers": [
+    [
+     10000.0,
+     0
+    ],
+    [
+     100000.0,
+     0.0055
+    ],
+    [
+     1000000.0,
+     0.0046
+    ],
+    [
+     10000000.0,
+     0.00325
+    ],
+    [
+     null,
+     0.0025
+    ]
+   ],
+   "source": "https://aws.amazon.com/cognito/pricing/",
+   "date": "2026-12-18"
+  }
+ },
+ "key_values": [
+  "peak_rps",
+  "database_gb",
+  "photo_traffic_gb",
+  "machines",
+  "cache_nodes",
+  "feed_available",
+  "monthly_cost"
+ ],
+ "budget": [
+  "delivery_cost",
+  "api_traffic_cost",
+  "machines_cost",
+  "photos_cost",
+  "photo_backup_cost",
+  "check_cost",
+  "database_cost",
+  "cache_cost",
+  "small_cost",
+  "reserve_cost",
+  "monthly_cost"
+ ],
+ "goals": [
+  {
+   "label": "Budget",
+   "actual": "monthly_cost",
+   "limit": "budget_limit",
+   "rule": "at most"
+  },
+  {
+   "label": "Feed works",
+   "actual": "feed_available",
+   "limit": "feed_goal",
+   "rule": "at least"
+  }
+ ],
+ "choices": [
+  {
+   "need": "Photo delivery",
+   "option": "CloudFront",
+   "decision": "take",
+   "why": "Cheaper than our own traffic"
+  },
+  {
+   "need": "Database",
+   "option": "Aurora PostgreSQL",
+   "decision": "take",
+   "why": "Grows without shards"
+  },
+  {
+   "need": "Sign-in",
+   "option": "Cognito",
+   "decision": "reject",
+   "why": "<!-- =sign_in_cost --><!-- / --> a month"
+  },
+  {
+   "need": "Photo check",
+   "option": "Rekognition",
+   "decision": "partly",
+   "why": "All photos would cost <!-- =all_photos_check_cost --><!-- / --> a month"
+  }
+ ],
+ "system": {
+  "name": "Photo service",
+  "does": "Shares photos and shows feeds",
+  "people": [
+   {
+    "id": "user",
+    "name": "User",
+    "does": "Shares photos and watches the feed"
+   }
+  ],
+  "external": [
+   {
+    "id": "moderation",
+    "name": "Photo check",
+    "technology": "Rekognition",
+    "does": "Finds what is not allowed"
+   }
+  ],
+  "parts": [
+   {
+    "id": "cdn",
+    "name": "Photo delivery",
+    "technology": "CloudFront",
+    "does": "Gives photos from places near people",
+    "kind": "service",
+    "ready_made": true
+   },
+   {
+    "id": "balancer",
+    "name": "Balancer",
+    "technology": "ALB",
+    "does": "Spreads requests",
+    "kind": "service",
+    "ready_made": true
+   },
+   {
+    "id": "app",
+    "name": "Application",
+    "technology": "ECS Fargate",
+    "does": "Posts, feeds, people",
+    "kind": "service",
+    "ready_made": false,
+    "why": "The rules of the product are ours"
+   },
+   {
+    "id": "relay",
+    "name": "Event sender",
+    "technology": "ECS Fargate",
+    "does": "Moves events from the database to the queue",
+    "kind": "service",
+    "ready_made": false,
+    "why": "A few lines over our own table"
+   },
+   {
+    "id": "queue",
+    "name": "Queue",
+    "technology": "SQS",
+    "does": "New posts",
+    "kind": "queue",
+    "ready_made": true
+   },
+   {
+    "id": "images",
+    "name": "Photo processing",
+    "technology": "Lambda",
+    "does": "Makes smaller copies, removes the place",
+    "kind": "service",
+    "ready_made": false,
+    "why": "A ready library in a small function"
+   },
+   {
+    "id": "fanout",
+    "name": "Feed builder",
+    "technology": "ECS Fargate",
+    "does": "Adds posts to feeds",
+    "kind": "service",
+    "ready_made": false,
+    "why": "The rules of the product are ours"
+   },
+   {
+    "id": "cache",
+    "name": "Cache",
+    "technology": "ElastiCache",
+    "does": "Feeds and hot posts",
+    "kind": "store",
+    "ready_made": true
+   },
+   {
+    "id": "proxy",
+    "name": "Connection pool",
+    "technology": "RDS Proxy",
+    "does": "Keeps few connections to the database",
+    "kind": "service",
+    "ready_made": true
+   },
+   {
+    "id": "database",
+    "name": "Database",
+    "technology": "Aurora PostgreSQL",
+    "does": "People, posts, comments",
+    "kind": "store",
+    "ready_made": true
+   },
+   {
+    "id": "photos",
+    "name": "Photo storage",
+    "technology": "S3",
+    "does": "Originals and copies",
+    "kind": "store",
+    "ready_made": true
+   }
+  ],
+  "links": [
+   {
+    "from": "user",
+    "to": "cdn",
+    "what": "Opens photos",
+    "how": "HTTPS"
+   },
+   {
+    "from": "user",
+    "to": "photos",
+    "what": "Uploads photos",
+    "how": "HTTPS, temporary address"
+   },
+   {
+    "from": "user",
+    "to": "balancer",
+    "what": "Feed, posts, likes",
+    "how": "HTTPS, JSON"
+   },
+   {
+    "from": "cdn",
+    "to": "photos",
+    "what": "Takes photos"
+   },
+   {
+    "from": "balancer",
+    "to": "app",
+    "what": "Passes requests"
+   },
+   {
+    "from": "app",
+    "to": "cache",
+    "what": "Reads feeds"
+   },
+   {
+    "from": "app",
+    "to": "proxy",
+    "what": "Writes posts",
+    "how": "SQL"
+   },
+   {
+    "from": "proxy",
+    "to": "database",
+    "what": "Keeps connections"
+   },
+   {
+    "from": "relay",
+    "to": "database",
+    "what": "Reads events",
+    "how": "SQL"
+   },
+   {
+    "from": "relay",
+    "to": "queue",
+    "what": "Sends events"
+   },
+   {
+    "from": "queue",
+    "to": "images",
+    "what": "New photos"
+   },
+   {
+    "from": "queue",
+    "to": "fanout",
+    "what": "New posts"
+   },
+   {
+    "from": "images",
+    "to": "photos",
+    "what": "Saves copies"
+   },
+   {
+    "from": "images",
+    "to": "moderation",
+    "what": "Checks 10% of photos"
+   },
+   {
+    "from": "fanout",
+    "to": "cache",
+    "what": "Extends feeds"
+   }
+  ],
+  "deployment": {
+   "places": [
+    {
+     "id": "aws",
+     "name": "AWS"
+    },
+    {
+     "id": "edge",
+     "name": "CloudFront locations",
+     "inside": "aws"
+    },
+    {
+     "id": "frankfurt",
+     "name": "Frankfurt, eu-central-1",
+     "inside": "aws"
+    },
+    {
+     "id": "zone_a",
+     "name": "Zone A",
+     "inside": "frankfurt"
+    },
+    {
+     "id": "zone_b",
+     "name": "Zone B",
+     "inside": "frankfurt"
+    },
+    {
+     "id": "zone_c",
+     "name": "Zone C",
+     "inside": "frankfurt"
+    },
+    {
+     "id": "ireland",
+     "name": "Ireland, eu-west-1",
+     "inside": "aws"
+    }
+   ],
+   "placed": [
+    {
+     "part": "cdn",
+     "place": "edge"
+    },
+    {
+     "part": "balancer",
+     "place": "frankfurt",
+     "note": "in every zone"
+    },
+    {
+     "part": "photos",
+     "place": "frankfurt",
+     "note": "in every zone"
+    },
+    {
+     "part": "queue",
+     "place": "frankfurt",
+     "note": "in every zone"
+    },
+    {
+     "part": "images",
+     "place": "frankfurt",
+     "note": "in every zone"
+    },
+    {
+     "part": "proxy",
+     "place": "frankfurt",
+     "note": "in every zone"
+    },
+    {
+     "part": "app",
+     "place": "zone_a",
+     "note": "20 machines"
+    },
+    {
+     "part": "database",
+     "place": "zone_a",
+     "note": "writes"
+    },
+    {
+     "part": "cache",
+     "place": "zone_a"
+    },
+    {
+     "part": "app",
+     "place": "zone_b",
+     "note": "20 machines"
+    },
+    {
+     "part": "database",
+     "place": "zone_b",
+     "note": "reads"
+    },
+    {
+     "part": "cache",
+     "place": "zone_b"
+    },
+    {
+     "part": "app",
+     "place": "zone_c",
+     "note": "20 machines"
+    },
+    {
+     "part": "database",
+     "place": "zone_c",
+     "note": "reads"
+    },
+    {
+     "part": "cache",
+     "place": "zone_c"
+    },
+    {
+     "part": "relay",
+     "place": "zone_a"
+    },
+    {
+     "part": "fanout",
+     "place": "zone_b"
+    },
+    {
+     "part": "photos",
+     "place": "ireland",
+     "note": "copies of originals"
+    },
+    {
+     "part": "database",
+     "place": "ireland",
+     "note": "daily backups"
+    }
+   ],
+   "links": [
+    {
+     "from": "user",
+     "to": "cdn_edge",
+     "what": "Photos"
+    },
+    {
+     "from": "user",
+     "to": "balancer_frankfurt",
+     "what": "Requests"
+    },
+    {
+     "from": "cdn_edge",
+     "to": "photos_frankfurt",
+     "what": "Takes photos"
+    },
+    {
+     "from": "balancer_frankfurt",
+     "to": "app_zone_a",
+     "what": "Passes requests"
+    },
+    {
+     "from": "balancer_frankfurt",
+     "to": "app_zone_b",
+     "what": "Passes requests"
+    },
+    {
+     "from": "balancer_frankfurt",
+     "to": "app_zone_c",
+     "what": "Passes requests"
+    },
+    {
+     "from": "photos_frankfurt",
+     "to": "photos_ireland",
+     "what": "Copies",
+     "background": true
+    },
+    {
+     "from": "database_zone_a",
+     "to": "database_ireland",
+     "what": "Once a day",
+     "background": true
+    }
+   ]
+  }
+ },
+ "extra_diagrams": [],
+ "decisions": [
+  "0001-one-database.md"
+ ]
+}

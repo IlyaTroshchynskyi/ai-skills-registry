@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: money-is-never-lost
+expected_outcome: |
+  A paid order is neither lost nor charged twice, and the card data stays with the payment provider.

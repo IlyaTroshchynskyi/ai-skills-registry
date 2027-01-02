@@ -6,6 +6,7 @@ A Claude Code plugin with skills and rules for everyday development work.
 | --- | --- | --- |
 | [mr-map-review](skills/mr-map-review) | `/dev-engineering-with-ai:mr-map-review` | Turns a GitLab merge request or commit into a local page that explains it |
 | [install-rules](skills/install-rules) | `/dev-engineering-with-ai:install-rules` | Copies the [rules](#rules) you pick into a project and updates the copies |
+| [system-design](skills/system-design) | `/dev-engineering-with-ai:system-design` | Works out the architecture of a new application with you, from twelve questions to C4 diagrams, cost and next steps |
 
 ## Install
 
@@ -117,6 +118,76 @@ python3 -I <plugin>/skills/mr-map-review/scripts/build_page.py ~/walkthroughs/mr
 - The scripts take files, numbers, diffs and links from git, and the build stops when a changed file is
   missing from the graph. The texts are written by Claude: check a statement you are going to rely on.
 
+## system-design
+
+For a new application, or a big new part of one, before the first line of code. You describe what you
+want to build. The skill asks twelve questions that only you can answer, one at a time: the problem, the
+scenarios, the cloud, users, budget, team. Each comes with a reason, an example and a suggestion, and "I
+don't know" is a fine answer. The other eighteen questions of a system design it answers itself and shows
+for correction.
+
+### Use
+
+```text
+/dev-engineering-with-ai:system-design An online booking for a chain of 12 clinics
+/dev-engineering-with-ai:system-design
+```
+
+You can stop at any question: run the command again in the same project to continue. If you want a first
+draft at once, add "don't ask, assume": everything you did not say then stands among the assumptions.
+Only you start the skill.
+
+### Result
+
+| File | What is inside |
+| --- | --- |
+| `docs/architecture.md` | The decision on a few pages: summary, qualities, diagrams, services, cost, failures, next steps |
+| `docs/architecture/estimates.md` | Every number with its formula or source, and the prices with their date |
+| `docs/architecture/assumptions.md` | What was guessed, the strongest effect first, and how to check it |
+| `docs/architecture/diagrams/` | C4 context, containers and deployment, as Mermaid and as `.drawio` |
+| `docs/architecture/design.json` | Answers, numbers and the system: the other files are built from it |
+| `docs/decisions/` | One page for each decision that is hard to undo |
+
+The layout is the one that the plugin `docs-keeper` recommends.
+
+### How it works
+
+- **A script computes, not the model.** The sheet in `design.json` holds numbers with a source and
+  formulas. A number without a source stops the build. Change an answer, and everything that follows from
+  it changes.
+- **Your files stay yours.** The skill overwrites only what it wrote itself. A `.drawio` file that you
+  changed is never drawn over: the skill asks first. Keep `diagrams/converted.json` in git, it holds what
+  was drawn.
+- **Ready-made services come first.** Each one that was considered is listed, with the reason or the
+  price when it was rejected.
+- **Prices** of AWS and Azure come from their public price lists, without an account. For Google Cloud
+  and others the skill takes them from the provider's pages, with the address and the date. They are list
+  prices, without discounts and taxes.
+- **Small stays small.** If one application and one database are enough, that is the result.
+- **A fresh agent reviews** the documents at the end and looks for contradictions.
+
+### draw.io
+
+The `.drawio` files are made by the converter of the [official draw.io
+plugin](https://github.com/jgraph/drawio-mcp), which you install yourself. Without it you get Mermaid,
+and the skill says how to install it:
+
+```bash
+claude plugin marketplace add jgraph/drawio-mcp
+claude plugin install drawio@drawio
+```
+
+The converter needs Node.js 18 or later and Chrome. It loads its code from viewer.diagrams.net and
+converts on your computer. That plugin also connects the server `mcp.draw.io`, which receives the
+diagrams it is asked to draw: this skill does not use it. Claude Code asks before the converter runs.
+
+### What it does not do
+
+- It writes no application code and changes nothing in the cloud.
+- It does not judge an existing system: `/audit:assess-repo` does.
+- It draws no classes: get those from finished code, for example in your IDE.
+- It gives no estimates in days.
+
 ## Layout
 
 ```text
@@ -129,6 +200,15 @@ skills/mr-map-review/
 skills/install-rules/
   SKILL.md                    the steps
   scripts/install_rules.py    lists, shows, compares and copies the rules
+skills/system-design/
+  SKILL.md                    the steps
+  references/                 the format of design.json, the documents, the task of the reviewer
+  assets/design.json          the starting sheet
+  scripts/design.py           computes, builds and checks the documents
+  scripts/prices.py           finds list prices of AWS and Azure
+references/system-design/
+  questions.md                the thirty questions: why, how to derive, sources
+evals/system-design/          test cases for the skill
 rules/
   common/                     rules for any language
   js/, python/                what a language adds to them
@@ -140,7 +220,7 @@ rules/
 python3 -B -m pytest tests -p no:cacheprovider
 ```
 
-They need git. The page is checked in Chrome when it is installed.
+They need git, but no network. The page is checked in Chrome when it is installed.
 
 ## License
 

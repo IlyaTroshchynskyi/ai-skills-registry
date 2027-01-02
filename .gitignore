@@ -228,10 +228,10 @@ repo-assessment-*/
 # IDE
 .idea/
 
-# Reports of decision-debate runs
-/docs/solutions/
-
 # Designs and plans of the superpowers skills
 /docs/superpowers/
+
+# Reports of decision-debate runs
+/docs/solutions/
 research_notes
 reports

@@ -230,5 +230,8 @@ repo-assessment-*/
 
 # Reports of decision-debate runs
 /docs/solutions/
+
+# Designs and plans of the superpowers skills
+/docs/superpowers/
 research_notes
 reports

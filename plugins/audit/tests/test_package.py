@@ -1,4 +1,4 @@
-"""The published repository: manifests, rules, language of the shipped text, nothing private."""
+"""The published repository: manifests, language of the shipped text, nothing private."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = ROOT.parent.parent
 REPOSITORY_ADDRESS = "IlyaTroshchynskyi/ai-skills-registry"
-RULES = REPOSITORY / "rules"
 SKILL_DIR = ROOT / "skills" / "harness-audit"
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 # check_skills.py must recognise Russian-language skills in the projects it audits.
@@ -24,7 +23,7 @@ def shipped_files() -> list[Path]:
     skipped = {"tests", ".git", "__pycache__", ".pytest_cache"}
     plugin = [p for p in ROOT.rglob("*")
               if p.is_file() and p.suffix in SHIPPED_SUFFIXES and not skipped & set(p.relative_to(ROOT).parts)]
-    return [*plugin, *RULES.glob("*.md"), REPOSITORY / "README.md", REPOSITORY / ".claude-plugin" / "marketplace.json"]
+    return [*plugin, REPOSITORY / "README.md", REPOSITORY / ".claude-plugin" / "marketplace.json"]
 
 
 def manifest(name: str) -> dict:
@@ -118,52 +117,6 @@ def test_reports_stay_out_of_git() -> None:
     for ignore in (ROOT / ".gitignore", REPOSITORY / ".gitignore"):
         text = ignore.read_text(encoding="utf-8")
         assert "__pycache__" in text and "harness-audit-*.md" in text, ignore
-
-
-def test_registry_keeps_the_naming_rules() -> None:
-    assert {path.name for path in RULES.glob("*.md")} >= {"naming.md", "naming-js.md", "naming-python.md"}
-
-
-def test_language_rules_load_only_for_their_files() -> None:
-    assert '- "**/*.py"' in (RULES / "naming-python.md").read_text(encoding="utf-8")
-    assert '- "**/*.{js,jsx,ts,tsx}"' in (RULES / "naming-js.md").read_text(encoding="utf-8")
-
-
-def test_comments_rule_works_outside_the_project_it_came_from() -> None:
-    text = (RULES / "comments.md").read_text(encoding="utf-8")
-    assert text.startswith("# No comments in code") and "CLAUDE.md" not in text
-
-
-def test_comments_rule_covers_python_and_javascript() -> None:
-    text = (RULES / "comments.md").read_text(encoding="utf-8")
-    assert all(marker in text for marker in ("`// ...`", "`# ...`", "JSDoc", "TSDoc", "docstrings"))
-
-
-def test_comments_rule_keeps_text_that_tools_read() -> None:
-    text = (RULES / "comments.md").read_text(encoding="utf-8")
-    assert all(marker in text for marker in ("shebang", "`# noqa`", "`# type: ignore`", "`// @ts-expect-error`"))
-
-
-def test_comments_rule_leaves_out_the_part_about_existing_comments() -> None:
-    assert "already in the repository" not in (RULES / "comments.md").read_text(encoding="utf-8")
-
-
-def test_naming_rule_adds_lookalikes_owner_context_and_pure_answers() -> None:
-    text = " ".join((RULES / "naming.md").read_text(encoding="utf-8").split())
-    assert "Names do not look alike" in text
-    assert "let its owner give the context: `address.state`" in text
-    assert "`is_paid` and `check_order_limit` do not write" in text
-
-
-def test_pure_answer_rule_leaves_get_or_create_valid() -> None:
-    text = " ".join((RULES / "naming.md").read_text(encoding="utf-8").split())
-    assert "`get_or_create_session`" in text and "If it does both" not in text
-
-
-def test_readme_lists_every_rule_and_explains_copying() -> None:
-    readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
-    assert ".claude/rules/" in readme
-    assert not [path.name for path in RULES.glob("*.md") if f"`{path.name}`" not in readme]
 
 
 def test_plugin_is_published_under_mit() -> None:

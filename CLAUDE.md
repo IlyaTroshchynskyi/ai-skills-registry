@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A Claude Code plugin marketplace (`troshchynskyi-plugins`, defined in `.claude-plugin/marketplace.json`)
-plus `rules/`, rule files that people copy into their own projects' `.claude/rules/`. This repository
-does not load `rules/` itself (it has no `.claude/`): they are a deliverable, like the plugins.
+A Claude Code plugin marketplace (`troshchynskyi-plugins`, defined in `.claude-plugin/marketplace.json`).
+One plugin also ships rules, which its command copies into other projects' `.claude/rules/`. This
+repository does not load them itself (it has no `.claude/`): they are a deliverable, like the skills.
 
 There are four plugins:
 
@@ -17,8 +17,9 @@ There are four plugins:
 - `plugins/docs-keeper/`: skill `update`, run as `/docs-keeper:update [base ref]`, and started by
   Claude at the end of a task that changed code.
 - `plugins/dev-engineering-with-ai/`: skill `mr-map-review`, run as
-  `/dev-engineering-with-ai:mr-map-review <merge request or commit>`, only by the user. New skills for
-  everyday development go here, not into a plugin per language.
+  `/dev-engineering-with-ai:mr-map-review <merge request or commit>`, and skill `install-rules`, run as
+  `/dev-engineering-with-ai:install-rules [rules or groups]`, both only by the user. It also holds the
+  rules, in `rules/`. New skills for everyday development go here, not into a plugin per language.
 
 Installing a plugin copies only its folder, so a plugin must be self-contained, license files included.
 
@@ -191,6 +192,29 @@ HTML file in `~/walkthroughs/`. Everything that can be exact comes from scripts;
 - The template and two scripts are derived from Google's `repo-walkthrough` 1.0.0: keep their copyright
   headers and `THIRD_PARTY_NOTICES.md`.
 
+## How the rules and the install-rules skill are built
+
+Claude Code loads rules only from a project, not from a plugin. So
+`plugins/dev-engineering-with-ai/rules/` holds the texts and the skill copies them.
+
+- `rules/common/` holds in any language, `rules/<language>/` adds to it. A language rule is named
+  `<common rule>-<language>.md`, and the script reads from the name what it adds to. Copies lie in one
+  folder, so names are unique across groups.
+- Whether a rule fits a project follows from its `paths` alone: `scripts/install_rules.py list` counts
+  the files that match. A new language is a folder with rules that have `paths`, without a change in the
+  script. `services` and `repositories` are common but name the extensions they load for: add the new
+  ones there.
+- `compile_glob` and `read_paths` have to answer as Claude Code does, or the skill gives wrong advice
+  about rules that work. It reads patterns as `.gitignore` does, and case does not matter. The table in
+  `tests/test_install_rules.py` was recorded on a live Claude Code with an `InstructionsLoaded` hook: for
+  a new case record the answer, do not guess it.
+- The script compares and replaces only the body of a rule. The frontmatter of a copy belongs to the
+  project, which narrows `paths` to its own folders. Only a file without one gets that of the plugin.
+- `copy` never overwrites. `replace` does, so it stays out of `allowed-tools` and Claude Code asks each
+  time.
+- The examples in the rules are neutral: a shop with orders, invoices and customers. A rule that comes
+  from a project gets new examples first, and `tests/test_rules.py` keeps the old ones out.
+
 ## Tests are a contract on the prose
 
 `plugins/audit/tests/test_skill_content.py` asserts that exact phrases appear inside specific
@@ -214,15 +238,14 @@ Cross-file contracts:
 `plugins/audit/tests/test_package.py` guards what gets published, for that plugin and the
 repository root:
 
-- No Cyrillic in shipped text (plugin `.md`/`.py`/`.json`, `rules/*.md`, root `README.md`,
-  `marketplace.json`). Exceptions: the `WHEN_RE`, `PERSON_RE`, `TOC_RE` regexes in `check_skills.py`,
-  which recognise Russian-language skills in audited projects, and fixtures in
-  `tests/test_check_skills.py`.
+- No Cyrillic in shipped text (plugin `.md`/`.py`/`.json`, root `README.md`, `marketplace.json`).
+  Exceptions: the `WHEN_RE`, `PERSON_RE`, `TOC_RE` regexes in `check_skills.py`, which recognise
+  Russian-language skills in audited projects, and fixtures in `tests/test_check_skills.py`.
 - A `PRIVATE` regex rejects names of the author's private projects, local paths and email in shipped
   files and tests: do not bring examples from other projects into the skill.
-- The root and plugin `LICENSE` files are identical; both READMEs keep the install commands; the root
-  README lists every file in `rules/`. Tables in `skill-sources.md` are adapted from Apache-2.0
-  material, so `THIRD_PARTY_NOTICES.md` and `LICENSES/Apache-2.0.txt` stay.
+- The root and plugin `LICENSE` files are identical; both READMEs keep the install commands. Tables in
+  `skill-sources.md` are adapted from Apache-2.0 material, so `THIRD_PARTY_NOTICES.md` and
+  `LICENSES/Apache-2.0.txt` stay.
 
 Markdown prose wraps at 105 columns; tables and frontmatter do not wrap.
 
@@ -234,5 +257,5 @@ Markdown prose wraps at 105 columns; tables and frontmatter do not wrap.
   own `tests/test_package.py` for its manifests, language and privacy, as the other plugins do: the
   `PRIVATE` regex is copied in each, so change all copies together. A new name for a plugin needs
   an entry under `renames` in `marketplace.json`, which moves installed copies. Old entries stay there.
-- Rule: a file in `rules/` plus a row in the root README table. Language rules (`naming-python.md`,
-  `naming-js.md`) use `paths:` frontmatter and extend `naming.md`.
+- Rule: a file in `plugins/dev-engineering-with-ai/rules/<group>/` plus a row in the table of that
+  plugin's README. Bump the plugin's version: that is how people get the new text.

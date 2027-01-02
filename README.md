@@ -24,6 +24,7 @@ Install only the plugins you need.
 | [docs-keeper](plugins/docs-keeper) | `/docs-keeper:update` | Updates the documentation after a code change: fixes what became false, leaves records and history alone, and says so when nothing needs changing |
 | [dev-engineering-with-ai](plugins/dev-engineering-with-ai) | `/dev-engineering-with-ai:mr-map-review` | Turns a GitLab merge request or commit into a local page: a graph of the changed files, their diffs and a step-by-step story of what changed and why |
 | | `/dev-engineering-with-ai:install-rules` | Copies coding rules into a project: the common ones and those for its languages |
+| | `/dev-engineering-with-ai:system-design` | Works out the architecture of a new application from twelve questions: load, cost, C4 diagrams in Mermaid and draw.io, decisions, assumptions and next steps |
 
 ## Rules
 

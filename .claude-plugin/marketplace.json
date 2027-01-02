@@ -23,7 +23,7 @@
     {
       "name": "dev-engineering-with-ai",
       "source": "./plugins/dev-engineering-with-ai",
-      "description": "Skills and rules for everyday development work. mr-map-review turns a GitLab merge request or commit into a local page: a graph of the changed files, a card with the diff of each file, and a step-by-step story of what changed and why. install-rules copies coding rules, for any language and for Python and JavaScript, into a project."
+      "description": "Skills and rules for everyday development work. mr-map-review turns a GitLab merge request or commit into a local page: a graph of the changed files, a card with the diff of each file, and a step-by-step story of what changed and why. install-rules copies coding rules, for any language and for Python and JavaScript, into a project. system-design works out the architecture of a new application from twelve questions: load, cost, C4 diagrams, decisions and next steps."
     }
   ],
   "renames": {

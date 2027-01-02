@@ -1,0 +1,265 @@
+{
+  "language": "en",
+  "title": "",
+  "words": {
+    "value": "Value",
+    "formula": "How it is computed",
+    "result": "Result",
+    "source": "Source",
+    "assumption": "assumption",
+    "answer": "answer",
+    "choice": "our choice",
+    "check": "How to check",
+    "breaks": "Breaks a goal when",
+    "ceil": "rounded up",
+    "floor": "rounded down",
+    "round": "rounded",
+    "effect": "If it is 20% higher",
+    "no_effect": "the key numbers stay the same",
+    "estimates_title": "Estimates",
+    "assumptions_title": "Assumptions",
+    "assumptions_intro": "The ones that change the result most come first.",
+    "prices_title": "Prices",
+    "price": "Price",
+    "date": "Date",
+    "generated": "Generated from design.json: change it there and build again.",
+    "goal": "Goal",
+    "actual": "The design gives",
+    "limit": "Promised",
+    "met": "Met",
+    "yes": "yes",
+    "no": "no",
+    "later": "a test will show",
+    "need": "What is needed",
+    "option": "Ready-made option",
+    "decision": "Decision",
+    "why": "Why",
+    "take": "take",
+    "partly": "take partly",
+    "reject": "do not take",
+    "try_first": "try before building",
+    "answers_title": "Answers taken as assumptions",
+    "question": "Question",
+    "part": "Part",
+    "technology": "Technology",
+    "does": "What it does",
+    "origin": "Ready-made or why our own",
+    "ready_made": "ready-made",
+    "person": "Person",
+    "system": "System",
+    "external": "External system"
+  },
+  "answers": [],
+  "sections": [
+    {
+      "id": "load",
+      "title": "Load"
+    },
+    {
+      "id": "data",
+      "title": "Data"
+    },
+    {
+      "id": "traffic",
+      "title": "Traffic"
+    },
+    {
+      "id": "compute",
+      "title": "Compute"
+    },
+    {
+      "id": "promises",
+      "title": "Promises"
+    },
+    {
+      "id": "cost",
+      "title": "Monthly cost"
+    }
+  ],
+  "values": {
+    "monthly_users": {
+      "label": "Users a month",
+      "section": "load",
+      "unit": "people",
+      "value": null,
+      "source": "answer 5"
+    },
+    "daily_share": {
+      "label": "Share of them who come on one day",
+      "section": "load",
+      "unit": "%",
+      "value": null,
+      "source": "answer 5"
+    },
+    "daily_users": {
+      "label": "Users a day",
+      "section": "load",
+      "unit": "people",
+      "formula": "monthly_users * daily_share"
+    },
+    "reads_per_user": {
+      "label": "Reads by one user a day",
+      "section": "load",
+      "unit": "",
+      "value": null,
+      "source": "answer 6"
+    },
+    "writes_per_user": {
+      "label": "Writes by one user a day",
+      "section": "load",
+      "unit": "",
+      "value": null,
+      "source": "answer 6"
+    },
+    "active_days": {
+      "label": "Days a year on which it is used",
+      "section": "load",
+      "unit": "days",
+      "value": null,
+      "source": "answer 5"
+    },
+    "busy_hour_share": {
+      "label": "Share of a day's requests in the busiest hour",
+      "section": "load",
+      "unit": "%",
+      "value": null,
+      "source": "answer 6"
+    },
+    "average_rps": {
+      "label": "Requests a second, average",
+      "section": "load",
+      "unit": "",
+      "formula": "daily_users * (reads_per_user + writes_per_user) / 86400"
+    },
+    "read_peak": {
+      "label": "Reads a second at the peak",
+      "section": "load",
+      "unit": "",
+      "formula": "daily_users * reads_per_user * busy_hour_share / 3600"
+    },
+    "write_peak": {
+      "label": "Writes a second at the peak",
+      "section": "load",
+      "unit": "",
+      "formula": "daily_users * writes_per_user * busy_hour_share / 3600"
+    },
+    "peak_rps": {
+      "label": "Requests a second at the peak",
+      "section": "load",
+      "unit": "",
+      "formula": "read_peak + write_peak"
+    },
+    "row_kb": {
+      "label": "One stored record with its indexes",
+      "section": "data",
+      "unit": "KB",
+      "value": null,
+      "source": "answer 6"
+    },
+    "database_gb_year": {
+      "label": "Database growth in a year",
+      "section": "data",
+      "unit": "GB",
+      "formula": "daily_users * writes_per_user * active_days * row_kb / 1e6"
+    },
+    "response_kb": {
+      "label": "One response",
+      "section": "traffic",
+      "unit": "KB",
+      "value": null,
+      "source": "answer 6"
+    },
+    "traffic_gb_month": {
+      "label": "Outgoing traffic in a month",
+      "section": "traffic",
+      "unit": "GB",
+      "formula": "daily_users * reads_per_user * active_days / 12 * response_kb / 1e6"
+    },
+    "cpu_ms": {
+      "label": "Processor time of one request",
+      "section": "compute",
+      "unit": "ms",
+      "value": null,
+      "source": "assumption",
+      "check": "Load test one instance"
+    },
+    "target_load": {
+      "label": "Processor load we plan for",
+      "section": "compute",
+      "unit": "%",
+      "value": 0.6,
+      "source": "choice",
+      "why": "Below the 70% where waiting starts to grow: brendangregg.com/usemethod.html"
+    },
+    "response_ms": {
+      "label": "Time one request spends on the server",
+      "section": "compute",
+      "unit": "ms",
+      "value": null,
+      "source": "assumption",
+      "check": "Load test one instance"
+    },
+    "requests_in_flight": {
+      "label": "Requests in work at the same time at the peak",
+      "section": "compute",
+      "unit": "",
+      "formula": "peak_rps * response_ms / 1000"
+    },
+    "cores_needed": {
+      "label": "Processor cores at the peak",
+      "section": "compute",
+      "unit": "",
+      "formula": "peak_rps * cpu_ms / 1000 / target_load"
+    },
+    "monthly_cost": {
+      "label": "Everything together",
+      "section": "cost",
+      "unit": "$",
+      "value": null,
+      "source": "assumption",
+      "check": "Replace with a formula over the cost of each part"
+    },
+    "budget_limit": {
+      "label": "Budget",
+      "section": "cost",
+      "unit": "$",
+      "value": null,
+      "source": "answer 11"
+    }
+  },
+  "prices": {},
+  "key_values": [
+    "peak_rps",
+    "database_gb_year",
+    "traffic_gb_month",
+    "cores_needed",
+    "monthly_cost"
+  ],
+  "budget": [
+    "monthly_cost"
+  ],
+  "goals": [
+    {
+      "label": "Budget",
+      "actual": "monthly_cost",
+      "limit": "budget_limit",
+      "rule": "at most"
+    }
+  ],
+  "choices": [],
+  "system": {
+    "name": "",
+    "does": "",
+    "people": [],
+    "external": [],
+    "parts": [],
+    "links": [],
+    "deployment": {
+      "places": [],
+      "placed": [],
+      "links": []
+    }
+  },
+  "extra_diagrams": [],
+  "decisions": []
+}

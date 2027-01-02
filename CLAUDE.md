@@ -18,7 +18,8 @@ There are four plugins:
   Claude at the end of a task that changed code.
 - `plugins/dev-engineering-with-ai/`: skill `mr-map-review`, run as
   `/dev-engineering-with-ai:mr-map-review <merge request or commit>`, and skill `install-rules`, run as
-  `/dev-engineering-with-ai:install-rules [rules or groups]`, both only by the user. It also holds the
+  `/dev-engineering-with-ai:install-rules [rules or groups]`, and skill `system-design`, run as
+  `/dev-engineering-with-ai:system-design <what to build>`, all only by the user. It also holds the
   rules, in `rules/`. New skills for everyday development go here, not into a plugin per language.
 
 Installing a plugin copies only its folder, so a plugin must be self-contained, license files included.
@@ -214,6 +215,37 @@ Claude Code loads rules only from a project, not from a plugin. So
   time.
 - The examples in the rules are neutral: a shop with orders, invoices and customers. A rule that comes
   from a project gets new examples first, and `tests/test_rules.py` keeps the old ones out.
+
+## How the system-design skill is built
+
+`plugins/dev-engineering-with-ai/skills/system-design/` leads from an idea to the documents of an
+architecture.
+
+- `references/system-design/questions.md` at the plugin root holds the thirty questions, because a later
+  skill for interviews will share them. Twelve are marked `ask, N of 12`, the others `derive` or
+  `propose`: step 3 of `SKILL.md` shows exactly those, and a test compares them.
+- `design.json` in the target project is the only source: answers, the calculation sheet, prices, parts
+  and links. `scripts/design.py` builds everything else from it, also the marked blocks of
+  `architecture.md`. `assets/design.json` is the starting sheet, its `words` are a copy of
+  `DEFAULT_WORDS` in `model/wording.py`.
+- `model/sheet.py` evaluates formulas through `ast` with a short list of allowed nodes. Never use `eval`.
+- Every number needs a source: `model/checks.py` refuses one without, and one that names an answer which
+  is itself a guess. Do not loosen this.
+- `build` overwrites only files with the line `GENERATED` from `model/wording.py`, by which `docs-keeper`
+  knows them too. `diagrams/converted.json` holds the hashes of what was drawn: `design.py drawio` stops
+  before a drawing that a person changed. Do not compare times of files, git does not keep them.
+- `.drawio` files come from the converter of the official draw.io plugin. It is under the AGPL: call it
+  where it lies, never copy it. `design.py drawio` stays out of `allowed-tools`, so that Claude Code
+  asks.
+- Diagrams are `flowchart` with C4 notation, not Mermaid's own C4 types: those draw lines through blocks.
+  Context and containers use the layout `dagre` with wide gaps, the deployment does not: draw.io stacks
+  nested places with it. After a change look at a picture, in draw.io and in plain Mermaid.
+- Numbers inside sentences of `architecture.md` and of the decisions are marks such as
+  `<!-- =monthly_cost --><!-- / -->`, which `build` fills. `check` cannot judge the rest of the prose.
+- `DECISION_HEADINGS` are those of the decision format of `docs-keeper`: a test compares them.
+- `scripts/prices.py` sends only the service and the region. For Azure it always reads the rows of the
+  region `Global` too: licences stand there.
+- `tests/photo_service.json` is a worked example whose results the tests know.
 
 ## Tests are a contract on the prose
 

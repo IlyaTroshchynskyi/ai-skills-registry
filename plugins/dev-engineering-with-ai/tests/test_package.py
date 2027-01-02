@@ -25,7 +25,10 @@ def read(path: Path) -> str:
 
 
 def shipped_files() -> list[Path]:
-    return [path for path in ROOT.rglob("*") if path.is_file() and path.suffix in SHIPPED_SUFFIXES]
+    # Output of `claude plugin eval` runs: ignored by git, so never published.
+    eval_results = ("evals", "system-design", "results")
+    return [path for path in ROOT.rglob("*") if path.is_file() and path.suffix in SHIPPED_SUFFIXES
+            and path.relative_to(ROOT).parts[:3] != eval_results]
 
 
 def split_frontmatter(path: Path) -> tuple[str, str]:
@@ -93,7 +96,7 @@ def test_scripts_are_short_and_need_no_packages() -> None:
                for name in re.findall(r"^(?:from|import) ([\w.]+)", read(script), re.MULTILINE)}
 
     assert scripts and all(len(read(script).splitlines()) <= MAX_SCRIPT_LINES for script in scripts)
-    assert modules - {"change", "page", "common"} <= sys.stdlib_module_names
+    assert modules - {"change", "page", "common", "model"} <= sys.stdlib_module_names
 
 
 def test_scripts_run_isolated_and_without_a_prompt() -> None:

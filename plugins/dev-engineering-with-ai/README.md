@@ -1,10 +1,11 @@
 # dev-engineering-with-ai
 
-A Claude Code plugin with skills for everyday development work.
+A Claude Code plugin with skills and rules for everyday development work.
 
 | Skill | Command | What it does |
 | --- | --- | --- |
 | [mr-map-review](skills/mr-map-review) | `/dev-engineering-with-ai:mr-map-review` | Turns a GitLab merge request or commit into a local page that explains it |
+| [install-rules](skills/install-rules) | `/dev-engineering-with-ai:install-rules` | Copies the [rules](#rules) you pick into a project and updates the copies |
 
 ## Install
 
@@ -12,6 +13,47 @@ A Claude Code plugin with skills for everyday development work.
 claude plugin marketplace add IlyaTroshchynskyi/ai-skills-registry
 claude plugin install dev-engineering-with-ai@troshchynskyi-plugins
 ```
+
+## Rules
+
+Rules say how Claude writes code in a project. Claude Code loads them only from the project's own
+`.claude/rules/`, never from a plugin, so this plugin keeps the texts and `install-rules` copies them.
+Once the copies are committed, they work for the whole team, also for people without this plugin.
+
+| Rule | Group | Loads for | What it sets |
+| --- | --- | --- | --- |
+| `blank-lines` | common | Every session | Blank lines between the steps of a function |
+| `comments` | common | Every session | No comments in code, with one exception |
+| `naming` | common | Every session | Naming in any language |
+| `repositories` | common | Files of repositories and services | Where a database query goes: one repository per aggregate |
+| `services` | common | Files of services | Where business logic goes: one service per use case |
+| `naming-js` | js | `**/*.{js,jsx,ts,tsx}` | How JavaScript and TypeScript spell those names |
+| `naming-python` | python | `**/*.py` | How Python spells those names |
+
+`common` holds in any language, the other groups add to it. `repositories` and `services` are for a
+backend with these layers and load for JavaScript, TypeScript and Python files.
+
+### Use
+
+Run it from the folder of the project:
+
+```text
+/dev-engineering-with-ai:install-rules
+/dev-engineering-with-ai:install-rules common python
+/dev-engineering-with-ai:install-rules services repositories
+```
+
+Without names it looks at the files of the project, proposes the rules that fit and asks which to copy.
+The rules go to the root of the repository, also when you run it in a folder inside.
+Only you start it: Claude never does by itself.
+
+A copy does not update by itself: run the command again after an update of the plugin. Where your copy
+differs, you see the difference and decide for each rule. The `paths` of a copy are yours, and an update
+keeps them: narrow them when a rule loads for files it is not about, such as `services/` in a frontend.
+A file without `paths` gets those of the plugin.
+
+Do not link the rules instead of copying them: a rule with `paths` does not load through a link that
+points outside the project.
 
 ## mr-map-review
 
@@ -84,6 +126,12 @@ skills/mr-map-review/
   assets/index.tmpl           the page
   scripts/collect_change.py   reads the change from GitLab and git
   scripts/build_page.py       checks map.json and builds the page
+skills/install-rules/
+  SKILL.md                    the steps
+  scripts/install_rules.py    lists, shows, compares and copies the rules
+rules/
+  common/                     rules for any language
+  js/, python/                what a language adds to them
 ```
 
 ## Tests

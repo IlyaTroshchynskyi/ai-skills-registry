@@ -87,7 +87,7 @@ def test_only_the_user_starts_the_skill() -> None:
 
 
 def test_scripts_are_short_and_need_no_packages() -> None:
-    scripts = list((SKILL_DIR / "scripts").rglob("*.py"))
+    scripts = list((ROOT / "skills").rglob("*.py"))
 
     modules = {name.split(".")[0] for script in scripts
                for name in re.findall(r"^(?:from|import) ([\w.]+)", read(script), re.MULTILINE)}
